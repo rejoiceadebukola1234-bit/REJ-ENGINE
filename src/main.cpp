@@ -5,6 +5,7 @@
 #include "rej/core/resource_manager.hpp"
 #include "rej/core/file_system.hpp"
 #include "rej/core/input.hpp"
+#include "rej/core/event_dispatcher.hpp"
 #include "rej/network/async_api_client.hpp"
 
 #include <chrono>
@@ -13,12 +14,12 @@
 #include <string>
 #include <memory>
 
-int main()
-{
-    // ========================================
-    // 1. THREAD MANAGEMENT SYSTEM
-    // ========================================
+// ========================================
+// 1. THREAD MANAGEMENT SYSTEM
+// ========================================
 
+void test_thread_manager()
+{
     rej::Logger::info("Testing Thread Manager...");
 
     rej::ThreadManager thread_manager;
@@ -26,11 +27,8 @@ int main()
     for (int i = 1; i <= 3; ++i)
     {
         thread_manager.submit([i]() {
-
             rej::Logger::info(
-                "Background task " +
-                std::to_string(i) +
-                " started."
+                "Background task " + std::to_string(i) + " started."
             );
 
             std::this_thread::sleep_for(
@@ -38,24 +36,22 @@ int main()
             );
 
             rej::Logger::info(
-                "Background task " +
-                std::to_string(i) +
-                " completed."
+                "Background task " + std::to_string(i) + " completed."
             );
         });
     }
 
     thread_manager.wait_all();
 
-    rej::Logger::info(
-        "All background tasks completed!"
-    );
+    rej::Logger::info("All background tasks completed!");
+}
 
+// ========================================
+// 2. RESOURCE MANAGEMENT SYSTEM
+// ========================================
 
-    // ========================================
-    // 2. RESOURCE MANAGEMENT SYSTEM
-    // ========================================
-
+void test_resource_manager()
+{
     rej::Logger::info("Testing Resource Manager...");
 
     rej::ResourceManager resources;
@@ -71,134 +67,172 @@ int main()
 
     if (loaded_resource)
     {
-        rej::Logger::info(
-            "Resource loaded: " + *loaded_resource
-        );
+        rej::Logger::info("Resource loaded: " + *loaded_resource);
     }
 
     rej::Logger::info(
-        "Total resources: " +
-        std::to_string(resources.size())
+        "Total resources: " + std::to_string(resources.size())
     );
 
     resources.remove("test_resource");
 
     rej::Logger::info(
-        "Resources after removal: " +
-        std::to_string(resources.size())
+        "Resources after removal: " + std::to_string(resources.size())
     );
+}
 
+// ========================================
+// 3. FILE SYSTEM
+// ========================================
 
-    // ========================================
-    // 3. FILE SYSTEM
-    // ========================================
-
+void test_file_system()
+{
     rej::Logger::info("Testing File System...");
 
-    const std::string test_directory = "rej_test_data";
+    const std::string directory = "rej_test_data";
+    const std::string path = directory + "/test.txt";
 
-    const std::string test_path =
-        test_directory + "/test.txt";
-
-    if (rej::FileSystem::create_directories(test_directory))
+    if (rej::FileSystem::create_directories(directory))
     {
         rej::Logger::info("Test directory created.");
     }
 
     if (rej::FileSystem::write_file(
-            test_path,
-            "REJ ENGINE File System Test"))
+            path, "REJ ENGINE File System Test"))
     {
         rej::Logger::info("File written successfully.");
     }
 
-    std::string file_content;
+    std::string content;
 
-    if (rej::FileSystem::read_file(test_path, file_content))
+    if (rej::FileSystem::read_file(path, content))
     {
-        rej::Logger::info(
-            "File content: " + file_content
-        );
+        rej::Logger::info("File content: " + content);
     }
 
     rej::Logger::info(
-        "File size: " +
-        std::to_string(
-            rej::FileSystem::file_size(test_path)
-        )
+        "File size: " + std::to_string(
+            rej::FileSystem::file_size(path))
     );
 
     rej::Logger::info(
         "File exists: " +
-        std::string(
-            rej::FileSystem::exists(test_path) ? "Yes" : "No"
-        )
+        std::string(rej::FileSystem::exists(path) ? "Yes" : "No")
     );
 
-    if (rej::FileSystem::remove_file(test_path))
+    if (rej::FileSystem::remove_file(path))
     {
         rej::Logger::info("Test file removed.");
     }
+}
 
+// ========================================
+// 4. INPUT SYSTEM
+// ========================================
 
-    // ========================================
-    // 4. INPUT SYSTEM
-    // ========================================
-
+void test_input()
+{
     rej::Logger::info("Testing Input System...");
 
     rej::Input input;
 
-    // Simulate pressing A
     input.set_key_state(rej::KeyCode::A, true);
 
     if (input.is_key_pressed(rej::KeyCode::A))
-    {
         rej::Logger::info("A key is pressed.");
-    }
 
     if (input.is_key_down(rej::KeyCode::A))
-    {
         rej::Logger::info("A key down detected.");
-    }
 
-    // Advance input state
     input.update();
 
-    // Simulate releasing A
     input.set_key_state(rej::KeyCode::A, false);
 
     if (input.is_key_released(rej::KeyCode::A))
-    {
         rej::Logger::info("A key released.");
-    }
 
-    // Test mouse button
     input.set_mouse_button_state(
-        rej::MouseButton::Left,
-        true
+        rej::MouseButton::Left, true
     );
 
     input.set_mouse_position(150, 250);
 
-    if (input.is_mouse_button_pressed(
-            rej::MouseButton::Left))
-    {
+    if (input.is_mouse_button_pressed(rej::MouseButton::Left))
         rej::Logger::info("Left mouse button pressed.");
-    }
 
     rej::Logger::info(
         "Mouse position: " +
-        std::to_string(input.mouse_x()) +
-        ", " +
+        std::to_string(input.mouse_x()) + ", " +
         std::to_string(input.mouse_y())
     );
+}
 
+// ========================================
+// 5. EVENT SYSTEM
+// ========================================
 
-    // ========================================
-    // 5. ASYNCHRONOUS API CLIENT
-    // ========================================
+void test_event_system()
+{
+    rej::Logger::info("Testing Event System...");
 
+    rej::EventDispatcher dispatcher;
+
+    int first_listener_calls = 0;
+    int second_listener_calls = 0;
+
+    dispatcher.subscribe(
+        rej::EventType::ApplicationStarted,
+        [&](rej::Event& event) {
+            ++first_listener_calls;
+            rej::Logger::info("First event listener executed.");
+            event.handled = true;
+        }
+    );
+
+    dispatcher.subscribe(
+        rej::EventType::ApplicationStarted,
+        [&](rej::Event&) {
+            ++second_listener_calls;
+            rej::Logger::info("Second event listener executed.");
+        }
+    );
+
+    rej::Event event;
+    event.type = rej::EventType::ApplicationStarted;
+
+    dispatcher.dispatch(event);
+
+    rej::Logger::info(
+        "First listener calls: " +
+        std::to_string(first_listener_calls)
+    );
+
+    rej::Logger::info(
+        "Second listener calls: " +
+        std::to_string(second_listener_calls)
+    );
+
+    rej::Logger::info(
+        "Event handled: " +
+        std::string(event.handled ? "Yes" : "No")
+    );
+
+    dispatcher.clear();
+
+    rej::Event second_event;
+    second_event.type = rej::EventType::ApplicationStarted;
+
+    dispatcher.dispatch(second_event);
+
+    rej::Logger::info("Event listeners cleared.");
+}
+
+// ========================================
+// 6. ASYNCHRONOUS API CLIENT
+// ========================================
+
+void test_async_api_client()
+{
     try
     {
         rej::AsyncApiClient api;
@@ -242,8 +276,7 @@ int main()
         rej::Logger::info("Async GET successful!");
 
         rej::Logger::info(
-            "Title: " +
-            get_result["title"].as_string()
+            "Title: " + get_result["title"].as_string()
         );
 
         const auto post_result = post_future.get();
@@ -252,9 +285,7 @@ int main()
 
         rej::Logger::info(
             "Created post ID: " +
-            std::to_string(
-                post_result["id"].as_number()
-            )
+            std::to_string(post_result["id"].as_number())
         );
     }
     catch (const std::exception& error)
@@ -263,11 +294,20 @@ int main()
             std::string("API Error: ") + error.what()
         );
     }
+}
 
+// ========================================
+// 7. ENGINE INITIALIZATION AND RUNTIME
+// ========================================
 
-    // ========================================
-    // 6. ENGINE INITIALIZATION AND RUNTIME
-    // ========================================
+int main()
+{
+    test_thread_manager();
+    test_resource_manager();
+    test_file_system();
+    test_input();
+    test_event_system();
+    test_async_api_client();
 
     rej::Application application;
 
@@ -281,7 +321,6 @@ int main()
     }
 
     application.run(100);
-
     application.shutdown();
 
     return 0;
