@@ -16,6 +16,7 @@ add_executable(rej_engine
     src/core/timer.cpp
     src/core/application.cpp
     src/core/frame_stats.cpp
+    src/core/engine_runtime.cpp
 )
 
 target_include_directories(rej_engine
