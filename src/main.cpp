@@ -1,37 +1,54 @@
 #include "rej/core/application.hpp"
 #include "rej/core/logger.hpp"
 #include "rej/network/http_client.hpp"
+#include "rej/network/json_parser.hpp"
+
+#include <string>
 
 int main()
 {
     rej::Logger::info("REJ ENGINE v0.1.0");
 
-    // Test HTTPS networking
     rej::HttpClient http;
 
-    rej::Logger::info("Testing HTTPS connection...");
+    rej::Logger::info("Requesting JSON API...");
 
-    const rej::HttpResponse response =
-        http.get("https://example.com");
+    const auto response =
+        http.get("https://jsonplaceholder.typicode.com/todos/1");
 
     if (response.success)
     {
-        rej::Logger::info("HTTPS connection successful!");
+        try
+        {
+            const auto json =
+                rej::JsonParser::parse(response.body);
 
-        rej::Logger::info(
-            "HTTP Status: " +
-            std::to_string(response.status_code)
-        );
+            rej::Logger::info("JSON parsing successful!");
 
-        rej::Logger::info(
-            "Received response from website."
-        );
+            rej::Logger::info(
+                "Title: " + json["title"].as_string()
+            );
+
+            rej::Logger::info(
+                "Completed: " +
+                std::string(
+                    json["completed"].as_boolean()
+                        ? "true" : "false"
+                )
+            );
+        }
+        catch (const std::exception& error)
+        {
+            rej::Logger::error(
+                "JSON parsing failed: " +
+                std::string(error.what())
+            );
+        }
     }
     else
     {
         rej::Logger::error(
-            "HTTPS request failed: " +
-            response.error_message
+            "HTTP request failed: " + response.error_message
         );
     }
 
@@ -44,7 +61,6 @@ int main()
     }
 
     application.run(100);
-
     application.shutdown();
 
     return 0;
