@@ -8,7 +8,7 @@
 
 int main()
 {
-    rej::Logger::info("REJ ENGINE v0.1.0");
+   rej::Logger::info("REJ ENGINE v0.1.0");
 
     try
     {
