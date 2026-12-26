@@ -43,11 +43,24 @@ void Application::run(std::uint32_t frame_limit)
 
     Logger::info("Main engine loop started.");
 
+    using Clock = std::chrono::steady_clock;
+
+    auto previous_frame = Clock::now();
+
     std::uint32_t frame_count = 0;
 
     while (running_ &&
            (frame_limit == 0 || frame_count < frame_limit))
     {
+        auto current_frame = Clock::now();
+
+        std::chrono::duration<double> elapsed =
+            current_frame - previous_frame;
+
+        previous_frame = current_frame;
+
+        frame_stats_.update(elapsed.count());
+
         ++frame_count;
 
         std::this_thread::sleep_for(
@@ -58,10 +71,22 @@ void Application::run(std::uint32_t frame_limit)
     running_ = false;
 
     Logger::info(
-        "Main engine loop stopped after " +
-        std::to_string(frame_count) +
-        " frames."
+        "Frames processed: " +
+        std::to_string(frame_stats_.total_frames())
     );
+
+    Logger::info(
+        "Last frame FPS: " +
+        std::to_string(frame_stats_.fps())
+    );
+
+    Logger::info(
+        "Last frame delta time: " +
+        std::to_string(frame_stats_.delta_time()) +
+        " seconds"
+    );
+
+    Logger::info("Main engine loop stopped.");
 }
 
 void Application::shutdown()
