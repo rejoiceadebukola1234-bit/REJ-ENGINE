@@ -22,6 +22,13 @@ add_executable(rej_engine
     src/network/http_client.cpp
 )
 
+ find_package(PkgConfig REQUIRED)
+pkg_check_modules(LIBCURL REQUIRED IMPORTED_TARGET libcurl)
+
+target_link_libraries(rej_engine
+    PRIVATE
+        PkgConfig::LIBCURL
+)
 target_include_directories(rej_engine
     PRIVATE
         ${PROJECT_SOURCE_DIR}/include
