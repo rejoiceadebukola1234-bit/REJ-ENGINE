@@ -20,6 +20,7 @@ add_executable(rej_engine
     src/core/config_manager.cpp
     src/core/event_dispatcher.cpp
     src/network/http_client.cpp
+    src/network/json_value.cpp
 )
 
  find_package(PkgConfig REQUIRED)
