@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.20)
+
+project(REJ_ENGINE
+    VERSION 0.1.0
+    DESCRIPTION "REJ Engine - A C++ Game Engine"
+    LANGUAGES CXX
+)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_executable(rej_engine
+    src/main.cpp
+)
+
+target_include_directories(rej_engine
+    PRIVATE
+        ${PROJECT_SOURCE_DIR}/include
+)
+
+target_compile_options(rej_engine
+    PRIVATE
+        -Wall
+        -Wextra
+        -Wpedantic
+)
+
+enable_testing()
+
+message(STATUS "REJ ENGINE ${PROJECT_VERSION} configured")
+message(STATUS "C++ Standard: C++${CMAKE_CXX_STANDARD}")
