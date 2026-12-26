@@ -8,7 +8,36 @@
 
 int main()
 {
-   rej::Logger::info("REJ ENGINE v0.1.0");
+  // Test Thread Management System
+rej::Logger::info("Testing Thread Manager...");
+
+rej::ThreadManager thread_manager;
+
+for (int i = 1; i <= 3; ++i)
+{
+    thread_manager.submit([i]() {
+
+        rej::Logger::info(
+            "Background task " +
+            std::to_string(i) +
+            " started."
+        );
+
+        std::this_thread::sleep_for(
+            std::chrono::milliseconds(200)
+        );
+
+        rej::Logger::info(
+            "Background task " +
+            std::to_string(i) +
+            " completed."
+        );
+    });
+}
+
+thread_manager.wait_all();
+
+rej::Logger::info("All background tasks completed!");
 
     try
     {
