@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstdint>
+#include "rej/core/frame_stats.hpp"
 
 namespace rej {
 
@@ -21,6 +22,8 @@ public:
 private:
     bool initialized_;
     bool running_;
+
+    FrameStats frame_stats_;
 };
 
 }
