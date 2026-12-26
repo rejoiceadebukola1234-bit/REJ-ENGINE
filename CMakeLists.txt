@@ -15,6 +15,7 @@ add_executable(rej_engine
     src/core/logger.cpp
     src/core/thread_manager.cpp
     src/core/resource_manager.cpp
+    src/core/file_system.cpp
     src/core/timer.cpp
     src/core/application.cpp
     src/core/frame_stats.cpp
