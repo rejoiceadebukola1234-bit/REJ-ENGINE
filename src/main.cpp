@@ -1,3 +1,4 @@
+#include "rej/core/thread_manager.hpp"
 #include "rej/core/application.hpp"
 #include "rej/core/logger.hpp"
 #include "rej/network/async_api_client.hpp"
