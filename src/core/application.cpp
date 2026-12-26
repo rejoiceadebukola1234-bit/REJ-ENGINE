@@ -1,174 +1,36 @@
-#include "rej/core/application.hpp"
-#include "rej/core/logger.hpp"
 
-#include <chrono>
-#include <thread>
-#include <string>
+#pragma once
+
+#include <cstdint>
+
+#include "rej/core/frame_stats.hpp"
+#include "rej/core/engine_runtime.hpp"
+#include "rej/core/config_manager.hpp"
+#include "rej/core/event_dispatcher.hpp"
 
 namespace rej {
 
-Application::Application()
-    : initialized_(false),
-      running_(false)
+class Application
 {
-}
+public:
+    Application();
 
-bool Application::initialize()
-{
-    if (initialized_)
-    {
-        Logger::warning("Application is already initialized.");
-        return true;
-    }
+    bool initialize();
 
-    const EngineConfig& config = config_manager_.get_config();
+    void run(std::uint32_t frame_limit = 0);
 
-    Logger::info(config.engine_name + " v" + config.version);
+    void shutdown();
 
-    Logger::info("Initializing REJ ENGINE...");
+    bool is_running() const;
 
-    runtime_.start();
+private:
+    bool initialized_;
+    bool running_;
 
-    initialized_ = true;
-
-    Logger::info("Application initialized successfully.");
-
-    Logger::info(
-        "Target FPS: " +
-        std::to_string(config.target_fps)
-    );
-
-    Logger::info(
-        "Window resolution: " +
-        std::to_string(config.window_width) + "x" +
-        std::to_string(config.window_height)
-    );
-
-    Logger::info(
-        std::string("VSync: ") +
-        (config.vsync_enabled ? "Enabled" : "Disabled")
-    );
-
-    Logger::info(
-        std::string("Debug mode: ") +
-        (config.debug_mode ? "Enabled" : "Disabled")
-    );
-
-    return true;
-}
-
-void Application::run(std::uint32_t frame_limit)
-{
-    if (!initialized_)
-    {
-        Logger::error("Cannot run: application is not initialized.");
-        return;
-    }
-
-    running_ = true;
-
-    Logger::info("Main engine loop started.");
-
-    using Clock = std::chrono::steady_clock;
-
-    auto previous_frame = Clock::now();
-
-    std::uint32_t frame_count = 0;
-
-    const EngineConfig& config = config_manager_.get_config();
-
-    const auto target_frame_time =
-        std::chrono::duration<double>(
-            1.0 / static_cast<double>(config.target_fps)
-        );
-
-    while (running_ &&
-           (frame_limit == 0 || frame_count < frame_limit))
-    {
-        auto current_frame = Clock::now();
-
-        std::chrono::duration<double> elapsed =
-            current_frame - previous_frame;
-
-        previous_frame = current_frame;
-
-        frame_stats_.update(elapsed.count());
-
-        ++frame_count;
-
-        if (config.target_fps > 0)
-        {
-            std::this_thread::sleep_for(
-                std::chrono::duration_cast<std::chrono::milliseconds>(
-                    target_frame_time
-                )
-            );
-        }
-    }
-
-    running_ = false;
-
-    Logger::info(
-        "Total frames: " +
-        std::to_string(frame_stats_.total_frames())
-    );
-
-    Logger::info(
-        "Current FPS: " +
-        std::to_string(frame_stats_.fps())
-    );
-
-    Logger::info(
-        "Average FPS: " +
-        std::to_string(frame_stats_.average_fps())
-    );
-
-    Logger::info(
-        "Minimum FPS: " +
-        std::to_string(frame_stats_.minimum_fps())
-    );
-
-    Logger::info(
-        "Maximum FPS: " +
-        std::to_string(frame_stats_.maximum_fps())
-    );
-
-    Logger::info(
-        "Average frame time: " +
-        std::to_string(frame_stats_.average_frame_time() * 1000.0) +
-        " ms"
-    );
-
-    Logger::info(
-        "Runtime uptime: " +
-        std::to_string(runtime_.uptime_milliseconds()) +
-        " ms"
-    );
-
-    Logger::info("Main engine loop stopped.");
-}
-
-void Application::shutdown()
-{
-    if (!initialized_)
-    {
-        return;
-    }
-
-    running_ = false;
-
-    Logger::info("Shutting down REJ ENGINE...");
-
-    runtime_.stop();
-
-    initialized_ = false;
-
-    Logger::info("REJ ENGINE shutdown complete.");
-}
-
-bool Application::is_running() const
-{
-    return running_;
-}
+    FrameStats frame_stats_;
+    EngineRuntime runtime_;
+    ConfigManager config_manager_;
+    EventDispatcher event_dispatcher_;
+};
 
 }
