@@ -17,6 +17,7 @@ add_executable(rej_engine
     src/core/application.cpp
     src/core/frame_stats.cpp
     src/core/engine_runtime.cpp
+    src/core/config_manager.cpp
 )
 
 target_include_directories(rej_engine
