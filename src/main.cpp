@@ -1,28 +1,22 @@
-#include "rej/core/logger.hpp"
-#include "rej/core/timer.hpp"
 
-#include <thread>
-#include <chrono>
+#include "rej/core/application.hpp"
+#include "rej/core/logger.hpp"
 
 int main()
 {
-    rej::Logger::info("REJ ENGINE is starting...");
+    rej::Logger::info("REJ ENGINE v0.1.0");
 
-    rej::Timer timer;
+    rej::Application application;
 
-    std::this_thread::sleep_for(
-        std::chrono::milliseconds(100)
-    );
+    if (!application.initialize())
+    {
+        rej::Logger::error("Engine initialization failed.");
+        return 1;
+    }
 
-    rej::Logger::info(
-        "Elapsed time: " +
-        std::to_string(timer.elapsed_milliseconds()) +
-        " ms"
-    );
+    application.run(100);
 
-    timer.reset();
-
-    rej::Logger::info("Timer has been reset.");
+    application.shutdown();
 
     return 0;
 }
