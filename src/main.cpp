@@ -8,6 +8,7 @@
 
 #include <exception>
 #include <string>
+#include <memory>
 
 int main()
 {
@@ -35,7 +36,38 @@ for (int i = 1; i <= 3; ++i)
             std::to_string(i) +
             " completed."
         );
-    });
+        // Test Resource Manager
+rej::Logger::info("Testing Resource Manager...");
+
+rej::ResourceManager resources;
+
+auto test_resource = std::make_shared<std::string>(
+    "REJ ENGINE Resource Test"
+);
+
+resources.add("test_resource", test_resource);
+
+auto loaded_resource =
+    resources.get<std::string>("test_resource");
+
+if (loaded_resource)
+{
+    rej::Logger::info(
+        "Resource loaded: " + *loaded_resource
+    );
+}
+
+rej::Logger::info(
+    "Total resources: " +
+    std::to_string(resources.size())
+);
+
+resources.remove("test_resource");
+
+rej::Logger::info(
+    "Resources after removal: " +
+    std::to_string(resources.size())
+  );
 }
 
 thread_manager.wait_all();
