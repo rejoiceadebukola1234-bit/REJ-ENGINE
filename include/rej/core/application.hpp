@@ -4,6 +4,7 @@
 
 #include "rej/core/frame_stats.hpp"
 #include "rej/core/engine_runtime.hpp"
+#include "rej/core/config_manager.hpp"
 
 namespace rej {
 
@@ -26,6 +27,7 @@ private:
 
     FrameStats frame_stats_;
     EngineRuntime runtime_;
+    ConfigManager config_manager_;
 };
 
 }
