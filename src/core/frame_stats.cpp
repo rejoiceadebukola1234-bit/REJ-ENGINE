@@ -1,12 +1,12 @@
 
-
 #include "rej/core/frame_stats.hpp"
 
 namespace rej {
 
 void FrameStats::update(double delta_time)
 {
-    if (delta_time <= 0.0)
+    // Ignore invalid or extremely short frame intervals.
+    if (delta_time <= 0.0001)
     {
         return;
     }
