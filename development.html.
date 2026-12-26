@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REJ ENGINE | Development</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #f4f7fb;
+            color: #172033;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        header {
+            padding: 25px 0;
+            border-bottom: 1px solid #dce3ed;
+        }
+
+        h1 {
+            color: #1769c2;
+        }
+
+        .subtitle {
+            color: #64748b;
+        }
+
+        section {
+            background: white;
+            padding: 22px;
+            margin-top: 22px;
+            border: 1px solid #e1e7ef;
+            border-radius: 12px;
+        }
+
+        .system {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 0;
+            border-bottom: 1px solid #edf0f5;
+        }
+
+        .done {
+            color: #16845b;
+            font-weight: bold;
+        }
+
+        .planned {
+            color: #b7791f;
+            font-weight: bold;
+        }
+
+        a {
+            color: #1769c2;
+            text-decoration: none;
+        }
+
+        footer {
+            margin-top: 35px;
+            color: #64748b;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+<main>
+
+    <header>
+        <h1>REJ ENGINE</h1>
+        <p class="subtitle">Development Console — Version 0.1.0</p>
+        <a href="index.html">← Back to Dashboard</a>
+    </header>
+
+    <section>
+        <h2>Development Overview</h2>
+        <p>REJ ENGINE is an experimental C++20 game engine project.</p>
+        <p>Development environment: C++20, CMake, Termux and GitHub.</p>
+    </section>
+
+    <section>
+        <h2>Core Systems</h2>
+
+        <div class="system">
+            <span>Logger</span>
+            <span class="done">IMPLEMENTED</span>
+        </div>
+
+        <div class="system">
+            <span>Timer</span>
+            <span class="done">IMPLEMENTED</span>
+        </div>
+
+        <div class="system">
+            <span>Engine Lifecycle</span>
+            <span class="planned">PLANNED</span>
+        </div>
+
+        <div class="system">
+            <span>Main Engine Loop</span>
+            <span class="planned">PLANNED</span>
+        </div>
+
+        <div class="system">
+            <span>Graphics Renderer</span>
+            <span class="planned">PLANNED</span>
+        </div>
+
+        <div class="system">
+            <span>Physics Engine</span>
+            <span class="planned">PLANNED</span>
+        </div>
+    </section>
+
+    <section>
+        <h2>Upcoming Milestones</h2>
+        <ol>
+            <li>Implement engine lifecycle.</li>
+            <li>Build the main engine loop.</li>
+            <li>Implement frame timing and FPS tracking.</li>
+            <li>Develop the mathematics library.</li>
+            <li>Begin graphics architecture.</li>
+        </ol>
+    </section>
+
+    <footer>
+        REJ ENGINE — Independent C++ Game Engine Development
+    </footer>
+
+</main>
+</body>
+</html>
