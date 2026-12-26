@@ -13,6 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(rej_engine
     src/main.cpp
     src/core/logger.cpp
+    src/core/timer.cpp
 )
 
 target_include_directories(rej_engine
