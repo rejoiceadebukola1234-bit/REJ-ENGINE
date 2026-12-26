@@ -1,8 +1,9 @@
-
 #pragma once
 
 #include <cstdint>
+
 #include "rej/core/frame_stats.hpp"
+#include "rej/core/engine_runtime.hpp"
 
 namespace rej {
 
@@ -24,6 +25,7 @@ private:
     bool running_;
 
     FrameStats frame_stats_;
+    EngineRuntime runtime_;
 };
 
 }
