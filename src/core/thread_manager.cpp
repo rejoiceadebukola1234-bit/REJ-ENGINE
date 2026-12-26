@@ -1,5 +1,6 @@
 #include "rej/core/thread_manager.hpp"
 
+#include <algorithm>
 #include <chrono>
 #include <exception>
 #include <future>
