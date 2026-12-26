@@ -1,20 +1,22 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>REJ ENGINE | Game Studio</title>
+<meta name="theme-color" content="#050505">
+<title>REJ ENGINE — Game Studio</title>
 
 <style>
 :root {
-    --bg: #000000;
-    --panel: #090909;
+    --bg: #050505;
+    --panel: #0b0b0b;
     --panel2: #101010;
     --border: #242424;
     --text: #eeeeee;
-    --muted: #858585;
-    --blue: #278cff;
-    --green: #22c98b;
+    --muted: #777;
+    --blue: #268cff;
+    --hover: #191919;
 }
 
 * {
@@ -25,467 +27,612 @@ body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: Arial, sans-serif;
+    font-family: Inter, Arial, sans-serif;
     font-size: 13px;
-    overflow-x: hidden;
+    overflow: hidden;
 }
 
-button, input, textarea {
+button, input, select {
     font: inherit;
 }
 
 button {
-    background: #171717;
-    color: white;
+    background: #151515;
+    color: #ddd;
     border: 1px solid var(--border);
-    padding: 9px 13px;
-    border-radius: 6px;
+    border-radius: 5px;
+    padding: 8px 11px;
     cursor: pointer;
 }
 
 button:hover {
     background: #252525;
+    border-color: #444;
 }
 
 button.primary {
     background: var(--blue);
     border-color: var(--blue);
+    color: white;
 }
 
-button.danger {
-    color: #ff7474;
+button.active {
+    background: #15365a;
+    border-color: var(--blue);
 }
 
-header {
-    height: 58px;
+.topbar {
+    height: 55px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 18px;
-    background: #050505;
+    gap: 12px;
+    padding: 0 15px;
+    background: #080808;
     border-bottom: 1px solid var(--border);
 }
 
-.logo {
-    font-size: 19px;
-    font-weight: bold;
+.brand {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: 1px;
 }
 
-.logo span {
+.brand span {
     color: var(--blue);
 }
 
-.header-right {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+.version {
     color: var(--muted);
-}
-
-.status-dot {
-    color: var(--green);
+    font-size: 10px;
+    margin-left: 8px;
 }
 
 .toolbar {
-    min-height: 52px;
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 8px 15px;
-    border-bottom: 1px solid var(--border);
-    background: #080808;
+    gap: 6px;
     overflow-x: auto;
 }
 
-.toolbar button {
-    white-space: nowrap;
-}
-
-.project-name {
-    color: var(--muted);
-    margin-right: auto;
-    white-space: nowrap;
-}
-
 .workspace {
+    height: calc(100vh - 55px);
     display: grid;
-    grid-template-columns: 220px minmax(250px, 1fr) 245px;
-    min-height: 570px;
+    grid-template-columns: 220px minmax(200px, 1fr) 250px;
+    grid-template-rows: minmax(200px, 1fr) 180px 27px;
 }
 
 .panel {
     background: var(--panel);
-    border-right: 1px solid var(--border);
+    border-color: var(--border);
+    border-style: solid;
     min-width: 0;
+    overflow: auto;
 }
 
-.panel:last-child {
-    border-right: 0;
-    border-left: 1px solid var(--border);
-}
-
-.panel-title {
-    padding: 15px;
-    font-weight: bold;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    justify-content: space-between;
-}
-
-.panel-content {
-    padding: 13px;
-}
-
-.scene-item {
-    padding: 11px;
-    margin-bottom: 5px;
-    border-radius: 5px;
-    cursor: pointer;
-    color: #bbb;
-}
-
-.scene-item:hover,
-.scene-item.active {
-    background: #17263a;
-    color: white;
-}
-
-.scene-item span {
-    margin-right: 8px;
+.left {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    border-width: 0 1px 0 0;
 }
 
 .center {
-    background: #050505;
+    grid-column: 2;
+    grid-row: 1;
+    background: #070707;
     display: flex;
     flex-direction: column;
     min-width: 0;
-}
-
-.viewport-heading {
-    height: 43px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 14px;
-    border-bottom: 1px solid var(--border);
-    color: var(--muted);
-}
-
-.canvas-area {
-    min-height: 410px;
-    flex: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-    background-color: #050505;
-    background-image:
-        radial-gradient(#252525 1px, transparent 1px);
-    background-size: 20px 20px;
     overflow: hidden;
 }
 
-#gameCanvas {
-    width: 100%;
-    max-width: 850px;
-    aspect-ratio: 16 / 9;
-    background: #151515;
-    border: 1px solid #414141;
-    display: block;
-    touch-action: none;
-}
-
-.inspector-section {
-    margin-bottom: 22px;
-}
-
-.inspector-section h4 {
-    color: #aaa;
-    font-size: 12px;
-    margin-bottom: 12px;
-}
-
-.field {
-    margin-bottom: 12px;
-}
-
-.field label {
-    display: block;
-    color: var(--muted);
-    margin-bottom: 6px;
-}
-
-.field input,
-.field textarea {
-    width: 100%;
-    background: #050505;
-    color: white;
-    border: 1px solid var(--border);
-    padding: 9px;
-    border-radius: 5px;
-    outline: none;
-}
-
-.field input:focus,
-.field textarea:focus {
-    border-color: var(--blue);
-}
-
-.field textarea {
-    resize: vertical;
-    min-height: 70px;
+.right {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    border-width: 0 0 0 1px;
 }
 
 .assets {
-    border-top: 1px solid var(--border);
-    background: #090909;
-    padding: 14px;
+    grid-column: 2;
+    grid-row: 2;
+    border-width: 1px 0 0;
 }
 
-.assets-header {
+.statusbar {
+    grid-column: 1 / 4;
+    grid-row: 3;
+    background: #090909;
+    border-top: 1px solid var(--border);
+    color: #888;
+    padding: 6px 12px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.panel-heading {
+    height: 40px;
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 13px;
-}
-
-.asset-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-.asset {
-    background: #151515;
-    border: 1px solid var(--border);
-    padding: 12px;
-    border-radius: 6px;
-    min-width: 100px;
-    color: #bbb;
-    cursor: pointer;
-}
-
-.asset:hover {
-    border-color: var(--blue);
-}
-
-#status {
-    color: var(--green);
-    padding: 9px 15px;
-    border-top: 1px solid var(--border);
-    background: #050505;
-}
-
-footer {
-    padding: 16px;
-    color: #666;
-    text-align: center;
-    border-top: 1px solid var(--border);
-}
-
-.hidden {
-    display: none;
-}
-
-@media(max-width: 850px) {
-    .workspace {
-        grid-template-columns: 155px minmax(220px, 1fr);
-    }
-
-    .inspector {
-        grid-column: 1 / -1;
-        border-top: 1px solid var(--border);
-        border-left: 0 !important;
-    }
-}
-
-@media(max-width: 550px) {
-    header {
-        padding: 0 10px;
-    }
-
-    .logo {
-        font-size: 16px;
-    }
-
-    .workspace {
-        grid-template-columns: 115px minmax(200px, 1fr);
-    }
-
-    .panel-content {
-        padding: 7px;
-    }
-
-    .panel-title {
-        padding: 11px 7px;
-    }
-
-    .canvas-area {
-        padding: 8px;
-        min-height: 250px;
-    }
-
-    .toolbar {
-        padding: 8px;
-    }
-
-    .scene-item {
-        font-size: 11px;
-        padding: 9px 5px;
-    }
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .7px;
+    font-size: 11px;
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+    z-index: 2;
 }
 </style>
 </head>
 
+<style>
+.section {
+    padding: 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-title {
+    color: #999;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.object-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+}
+
+.object-buttons button {
+    text-align: left;
+    min-height: 38px;
+}
+
+.scene-item {
+    padding: 10px;
+    border-radius: 5px;
+    margin: 3px 7px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #ccc;
+}
+
+.scene-item:hover {
+    background: var(--hover);
+}
+
+.scene-item.selected {
+    background: #132c47;
+    color: #fff;
+    border: 1px solid #245b91;
+}
+
+.scene-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.viewport-toolbar {
+    height: 39px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--border);
+    color: #999;
+    font-size: 11px;
+}
+
+.canvas-area {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background-color: #080808;
+    background-image: radial-gradient(#202020 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+#gameCanvas {
+    display: block;
+    background: #171717;
+    max-width: 100%;
+    max-height: 100%;
+    width: 800px;
+    height: 450px;
+    object-fit: contain;
+    border: 1px solid #343434;
+    box-shadow: 0 10px 50px #000;
+    touch-action: none;
+}
+
+.inspector-content {
+    padding: 13px;
+}
+
+.empty {
+    color: #777;
+    text-align: center;
+    padding: 30px 10px;
+    line-height: 1.6;
+}
+
+.field {
+    margin-bottom: 13px;
+}
+
+.field label {
+    display: block;
+    color: #999;
+    font-size: 11px;
+    margin-bottom: 6px;
+}
+
+.field input, .field select {
+    width: 100%;
+    padding: 9px;
+    background: #151515;
+    color: white;
+    border: 1px solid #333;
+    border-radius: 5px;
+    outline: none;
+}
+
+.field input:focus {
+    border-color: var(--blue);
+}
+
+.two-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+}
+
+.color-input {
+    height: 39px;
+    padding: 3px !important;
+}
+
+.danger {
+    color: #ff7777;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.asset-grid {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.asset-card {
+    width: 90px;
+    min-height: 75px;
+    border: 1px solid #303030;
+    background: #141414;
+    border-radius: 5px;
+    padding: 8px;
+    color: #aaa;
+    text-align: center;
+    overflow: hidden;
+}
+
+.asset-card img {
+    width: 100%;
+    height: 42px;
+    object-fit: contain;
+}
+
+#assetInput {
+    display: none;
+}
+</style>
+
+<style>
+@media(max-width: 800px) {
+    .workspace {
+        grid-template-columns: 145px minmax(180px, 1fr) 170px;
+    }
+
+    .topbar {
+        padding: 0 8px;
+    }
+
+    .brand {
+        font-size: 13px;
+    }
+
+    .toolbar button {
+        padding: 7px;
+        font-size: 11px;
+    }
+
+    .panel-heading {
+        padding: 9px;
+    }
+
+    .section {
+        padding: 9px;
+    }
+
+    .object-buttons {
+        grid-template-columns: 1fr;
+    }
+
+    .workspace {
+        grid-template-rows: minmax(180px, 1fr) 145px 25px;
+    }
+}
+
+@media(max-width: 540px) {
+    body {
+        overflow: auto;
+    }
+
+    .topbar {
+        height: auto;
+        min-height: 55px;
+        flex-wrap: wrap;
+        padding: 9px;
+    }
+
+    .toolbar {
+        width: 100%;
+    }
+
+    .workspace {
+        height: auto;
+        min-height: calc(100vh - 90px);
+        grid-template-columns: 105px minmax(180px, 1fr);
+        grid-template-rows: 420px 230px 160px 27px;
+    }
+
+    .left {
+        grid-column: 1;
+        grid-row: 1 / 3;
+    }
+
+    .center {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .right {
+        grid-column: 1 / 3;
+        grid-row: 3;
+        border-width: 1px 0 0;
+    }
+
+    .assets {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .statusbar {
+        grid-column: 1 / 3;
+        grid-row: 4;
+    }
+
+    .object-buttons button {
+        font-size: 10px;
+        padding: 7px 4px;
+    }
+
+    .canvas-area {
+        padding: 8px;
+    }
+}
+</style>
+
+</head>
+
 <body>
 
-<header>
-    <div class="logo">REJ <span>ENGINE</span></div>
-    <div class="header-right">
-        <span class="status-dot">●</span>
-        <span>STUDIO v0.2.0</span>
+<header class="topbar">
+    <div>
+        <span class="brand">REJ <span>ENGINE</span></span>
+        <span class="version">GAME STUDIO 0.3</span>
+    </div>
+
+    <div class="toolbar">
+        <button onclick="newProject()">New</button>
+        <button onclick="saveProject()">Save</button>
+        <button onclick="loadProject()">Open</button>
+        <button onclick="undo()">↶</button>
+        <button onclick="redo()">↷</button>
+        <button class="primary" id="playButton" onclick="playGame()">▶ Play</button>
+        <button onclick="stopGame()">■ Stop</button>
     </div>
 </header>
 
-<div class="toolbar">
-    <span class="project-name">My First Game</span>
-    <button onclick="newProject()">New</button>
-    <button onclick="saveProject()">Save</button>
-    <button onclick="loadProject()">Open</button>
-    <button onclick="undo()">Undo</button>
-    <button onclick="redo()">Redo</button>
-    <button class="primary" onclick="playGame()">▶ Play</button>
-    <button onclick="stopGame()">■ Stop</button>
-</div>
+<main class="workspace">
 
-<div class="workspace">
-
-    <!-- SCENE HIERARCHY -->
-    <aside class="panel">
-        <div class="panel-title">
+    <aside class="panel left">
+        <div class="panel-heading">
             Scene
-            <button onclick="addObject()" title="Add object">+</button>
+            <button onclick="addObject('Rectangle')" title="Add object">+</button>
         </div>
 
-        <div class="panel-content" id="sceneList">
+        <div class="section">
+            <div class="section-title">Create Object</div>
+            <div class="object-buttons">
+                <button onclick="addObject('Rectangle')">▰ Rectangle</button>
+                <button onclick="addObject('Circle')">● Circle</button>
+                <button onclick="addObject('Text')">T Text</button>
+                <button onclick="addObject('Image')">▧ Image</button>
+            </div>
         </div>
 
-        <div class="panel-title">Create Object</div>
-
-        <div class="panel-content">
-            <button onclick="addObject('Rectangle')">+ Rectangle</button>
-            <br><br>
-            <button onclick="addObject('Circle')">+ Circle</button>
-            <br><br>
-            <button onclick="addObject('Text')">+ Text</button>
+        <div class="section">
+            <div class="section-title">Hierarchy</div>
+            <div id="sceneList"></div>
         </div>
     </aside>
 
-    <!-- GAME VIEWPORT -->
-    <main class="center">
-        <div class="viewport-heading">
+    <section class="center">
+        <div class="viewport-toolbar">
             <span>GAME VIEWPORT</span>
-            <span id="viewportStatus">EDIT MODE</span>
+            <span id="viewportStatus">800 × 450</span>
         </div>
 
         <div class="canvas-area">
-            <canvas id="gameCanvas" width="960" height="540"></canvas>
+            <canvas id="gameCanvas" width="800" height="450"></canvas>
         </div>
-    </main>
+    </section>
 
-    <!-- INSPECTOR -->
-    <aside class="panel inspector">
-        <div class="panel-title">Inspector</div>
-
-        <div class="panel-content" id="inspector">
-            <p style="color:#858585">
-                Select an object to edit its properties.
-            </p>
+    <aside class="panel right">
+        <div class="panel-heading">Inspector</div>
+        <div class="inspector-content" id="inspector">
+            <div class="empty">
+                Select an object in the scene to edit its properties.
+            </div>
         </div>
     </aside>
 
-</div>
+    <section class="panel assets">
+        <div class="panel-heading">
+            Asset Library
+            <button onclick="document.getElementById('assetInput').click()">+ Import</button>
+            <input id="assetInput" type="file" accept="image/*" multiple onchange="importAssets(event)">
+        </div>
+        <div class="section">
+            <div class="asset-grid" id="assetGrid">
+                <div class="asset-card">No assets yet</div>
+            </div>
+        </div>
+    </section>
 
-<!-- ASSET PANEL -->
-<section class="assets">
-    <div class="assets-header">
-        <strong>ASSET LIBRARY</strong>
-        <button onclick="document.getElementById('assetInput').click()">
-            Import Asset
-        </button>
-        <input id="assetInput" type="file" accept="image/*"
-               class="hidden" onchange="importAsset(event)">
-    </div>
+    <footer class="statusbar">
+        <span id="status">REJ ENGINE ready.</span>
+        <span id="objectCount">0 objects</span>
+    </footer>
 
-    <div class="asset-list" id="assetList">
-        <div class="asset">📁 Textures</div>
-        <div class="asset">📁 Sprites</div>
-        <div class="asset">📁 Audio</div>
-        <div class="asset">📁 Scenes</div>
-    </div>
-</section>
-
-<div id="status">Ready. Welcome to REJ ENGINE Studio.</div>
-
-<footer>
-    REJ ENGINE © 2026 — Independent Game Development Platform
-</footer>
+</main>
 
 <script>
+"use strict";
+
+/* REJ ENGINE — EDITOR CORE */
+
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+const sceneList = document.getElementById("sceneList");
+const inspector = document.getElementById("inspector");
+const statusText = document.getElementById("status");
+const objectCount = document.getElementById("objectCount");
+const assetGrid = document.getElementById("assetGrid");
+
 let objects = [];
+let assets = [];
 let selectedId = null;
-let playing = false;
-let dragObject = null;
-let dragOffset = { x: 0, y: 0 };
 let nextId = 1;
-let animationFrame = null;
+
 let history = [];
 let historyIndex = -1;
 
+let isDragging = false;
+let dragOffsetX = 0;
+let dragOffsetY = 0;
+
+let playing = false;
+let animationFrame = null;
+
 function status(message) {
-    document.getElementById("status").textContent = message;
+    statusText.textContent = message;
 }
 
+function getSelected() {
+    return objects.find(obj => obj.id === selectedId) || null;
+}
+</script>
+
+/* HISTORY */
+
 function snapshot() {
+    const state = JSON.stringify({
+        objects,
+        selectedId,
+        nextId
+    });
+
+    if (historyIndex >= 0 && history[historyIndex] === state) {
+        return;
+    }
+
     history = history.slice(0, historyIndex + 1);
-    history.push(JSON.stringify(objects));
-    historyIndex++;
-    if (history.length > 30) {
+    history.push(state);
+
+    if (history.length > 50) {
         history.shift();
-        historyIndex--;
+    }
+
+    historyIndex = history.length - 1;
+}
+
+function restoreHistory(index) {
+    if (index < 0 || index >= history.length) return;
+
+    try {
+        const state = JSON.parse(history[index]);
+
+        objects = state.objects || [];
+        selectedId = state.selectedId;
+        nextId = state.nextId || 1;
+
+        historyIndex = index;
+        render();
+        status("History restored.");
+    } catch (error) {
+        status("Could not restore history.");
     }
 }
 
 function undo() {
-    if (historyIndex <= 0) return;
-    historyIndex--;
-    objects = JSON.parse(history[historyIndex]);
-    render();
-    status("Undo successful.");
+    if (historyIndex > 0) {
+        restoreHistory(historyIndex - 1);
+    } else {
+        status("Nothing to undo.");
+    }
 }
 
 function redo() {
-    if (historyIndex >= history.length - 1) return;
-    historyIndex++;
-    objects = JSON.parse(history[historyIndex]);
-    render();
-    status("Redo successful.");
+    if (historyIndex < history.length - 1) {
+        restoreHistory(historyIndex + 1);
+    } else {
+        status("Nothing to redo.");
+    }
 }
 
-function addObject(type = "Rectangle") {
+/* OBJECT CREATION */
+
+function addObject(type) {
+    if (playing) stopGame();
+
     const object = {
         id: nextId++,
         name: type + " " + nextId,
-        type,
-        x: 400,
-        y: 220,
-        width: 120,
-        height: 80,
-        color: "#278cff",
-        text: "Hello REJ"
+        type: type,
+        x: 340 + Math.random() * 80,
+        y: 170 + Math.random() * 60,
+        width: type === "Text" ? 180 : 120,
+        height: type === "Text" ? 40 : 80,
+        color: type === "Circle" ? "#20c997" : "#268cff",
+        text: "Hello REJ",
+        fontSize: 25,
+        assetId: null
     };
 
     if (type === "Circle") {
@@ -495,404 +642,614 @@ function addObject(type = "Rectangle") {
 
     objects.push(object);
     selectedId = object.id;
+
     snapshot();
     render();
-    status(type + " created.");
+
+    status(type + " created successfully.");
 }
 
-function getSelected() {
-    return objects.find(o => o.id === selectedId);
-}
+/* DRAW OBJECT */
 
-function selectObject(id) {
-    selectedId = id;
-    render();
-}
+function drawObject(object, showSelection = false) {
+    ctx.save();
 
-function deleteObject() {
-    objects = objects.filter(o => o.id !== selectedId);
-    selectedId = null;
-    snapshot();
-    render();
-    status("Object deleted.");
-}
-
-function updateProperty(property, value) {
-    const object = getSelected();
-    if (!object) return;
-
-    if (property === "name" || property === "text" ||
-        property === "color") {
-        object[property] = value;
-    } else {
-        const number = Number(value);
-        if (!Number.isFinite(number)) return;
-        object[property] = number;
+    if (object.type === "Circle") {
+        ctx.fillStyle = object.color;
+        ctx.beginPath();
+        ctx.ellipse(
+            object.x + object.width / 2,
+            object.y + object.height / 2,
+            object.width / 2,
+            object.height / 2,
+            0, 0, Math.PI * 2
+        );
+        ctx.fill();
     }
 
-    drawScene();
-    renderSceneList();
+    else if (object.type === "Text") {
+        ctx.fillStyle = object.color;
+        ctx.font = (object.fontSize || 25) + "px Arial";
+        ctx.textBaseline = "top";
+        ctx.fillText(object.text || "Text", object.x, object.y);
+    }
+
+    else if (object.type === "Image") {
+        const asset = assets.find(item => item.id === object.assetId);
+
+        if (asset && asset.image && asset.image.complete) {
+            ctx.drawImage(
+                asset.image,
+                object.x,
+                object.y,
+                object.width,
+                object.height
+            );
+        } else {
+            ctx.fillStyle = "#252525";
+            ctx.fillRect(object.x, object.y, object.width, object.height);
+            ctx.fillStyle = "#aaa";
+            ctx.font = "12px Arial";
+            ctx.fillText("Image", object.x + 8, object.y + 20);
+        }
+    }
+
+    else {
+        ctx.fillStyle = object.color;
+        ctx.fillRect(
+            object.x,
+            object.y,
+            object.width,
+            object.height
+        );
+    }
+
+    if (showSelection) {
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(
+            object.x - 4,
+            object.y - 4,
+            object.width + 8,
+            object.height + 8
+        );
+        ctx.setLineDash([]);
+    }
+
+    ctx.restore();
 }
 
+function drawScene() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#171717";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (!playing) {
+        ctx.strokeStyle = "#242424";
+        ctx.lineWidth = 1;
+
+        for (let x = 0; x < canvas.width; x += 40) {
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, canvas.height);
+            ctx.stroke();
+        }
+
+        for (let y = 0; y < canvas.height; y += 40) {
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(canvas.width, y);
+            ctx.stroke();
+        }
+    }
+
+    objects.forEach(object => {
+        drawObject(
+            object,
+            !playing && object.id === selectedId
+        );
+    });
+}
+
+/* SCENE INTERFACE */
+
 function renderSceneList() {
-    const list = document.getElementById("sceneList");
-    list.innerHTML = "";
+    sceneList.innerHTML = "";
 
     if (objects.length === 0) {
-        list.innerHTML =
-            '<p style="color:#777">No objects yet.</p>';
+        sceneList.innerHTML =
+            '<div class="empty">Your scene is empty.<br>Create your first object.</div>';
         return;
     }
 
     objects.forEach(object => {
         const item = document.createElement("div");
+
         item.className =
             "scene-item" +
-            (object.id === selectedId ? " active" : "");
+            (object.id === selectedId ? " selected" : "");
 
-        const icon = object.type === "Circle" ? "●" :
-                     object.type === "Text" ? "T" : "■";
+        const name = document.createElement("span");
+        name.className = "scene-name";
+        name.textContent = "◈ " + object.name;
 
-        item.textContent = icon + " " + object.name;
-        item.onclick = () => selectObject(object.id);
-        list.appendChild(item);
+        const type = document.createElement("span");
+        type.style.color = "#777";
+        type.textContent = object.type;
+
+        item.append(name, type);
+
+        item.addEventListener("click", () => {
+            selectedId = object.id;
+            render();
+            status(object.name + " selected.");
+        });
+
+        sceneList.appendChild(item);
     });
 }
 
+/* INSPECTOR FIELDS */
+
+function makeField(label, key, value, type = "number") {
+    const wrapper = document.createElement("div");
+    wrapper.className = "field";
+
+    const title = document.createElement("label");
+    title.textContent = label;
+
+    const input = document.createElement("input");
+    input.type = type;
+
+    if (type === "color") {
+        input.value = /^#[0-9a-fA-F]{6}$/.test(value)
+            ? value : "#268cff";
+        input.className = "color-input";
+    } else {
+        input.value = value;
+    }
+
+    input.addEventListener("change", () => {
+        const object = getSelected();
+        if (!object) return;
+
+        object[key] = type === "number"
+            ? Math.max(0, Number(input.value) || 0)
+            : input.value;
+
+        snapshot();
+        render();
+        status(label + " updated.");
+    });
+
+    wrapper.append(title, input);
+    return wrapper;
+}
+
+/* INSPECTOR */
+
 function renderInspector() {
-    const inspector = document.getElementById("inspector");
+    inspector.innerHTML = "";
+
     const object = getSelected();
 
     if (!object) {
         inspector.innerHTML =
-            '<p style="color:#858585">Select an object to edit its properties.</p>';
+            '<div class="empty">Select an object in the scene to edit its properties.</div>';
         return;
     }
 
-    inspector.innerHTML = `
-        <div class="inspector-section">
-            <h4>OBJECT PROPERTIES</h4>
+    const nameField = document.createElement("div");
+    nameField.className = "field";
 
-            <div class="field">
-                <label>Name</label>
-                <input value="${escapeAttribute(object.name)}"
-                    onchange="updateProperty('name', this.value)">
-            </div>
+    const nameLabel = document.createElement("label");
+    nameLabel.textContent = "Object Name";
 
-            <div class="field">
-                <label>Position X</label>
-                <input type="number" value="${object.x}"
-                    onchange="updateProperty('x', this.value)">
-            </div>
+    const nameInput = document.createElement("input");
+    nameInput.value = object.name;
 
-            <div class="field">
-                <label>Position Y</label>
-                <input type="number" value="${object.y}"
-                    onchange="updateProperty('y', this.value)">
-            </div>
-
-            <div class="field">
-                <label>Width</label>
-                <input type="number" min="1" value="${object.width}"
-                    onchange="updateProperty('width', this.value)">
-            </div>
-
-            <div class="field">
-                <label>Height</label>
-                <input type="number" min="1" value="${object.height}"
-                    onchange="updateProperty('height', this.value)">
-            </div>
-
-            <div class="field">
-                <label>Color</label>
-                <input type="color" value="${object.color}"
-                    onchange="updateProperty('color', this.value)">
-            </div>
-
-            ${object.type === "Text" ? `
-            <div class="field">
-                <label>Text Content</label>
-                <textarea onchange="updateProperty('text', this.value)">${escapeHtml(object.text)}</textarea>
-            </div>` : ""}
-
-            <button class="danger" onclick="deleteObject()">
-                Delete Object
-            </button>
-        </div>
-    `;
-}
-
-function escapeHtml(value) {
-    return String(value).replace(/[&<>"']/g, c => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-    })[c]);
-}
-
-function escapeAttribute(value) {
-    return escapeHtml(value);
-}
-
-function drawScene() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#151515";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    objects.forEach(object => {
-        ctx.fillStyle = object.color;
-
-        if (object.type === "Circle") {
-            ctx.beginPath();
-            ctx.ellipse(
-                object.x + object.width / 2,
-                object.y + object.height / 2,
-                object.width / 2,
-                object.height / 2,
-                0, 0, Math.PI * 2
-            );
-            ctx.fill();
-        } else if (object.type === "Text") {
-            ctx.font = "28px Arial";
-            ctx.fillText(object.text, object.x, object.y + 30);
-        } else {
-            ctx.fillRect(
-                object.x, object.y,
-                object.width, object.height
-            );
-        }
-
-        if (object.id === selectedId && !playing) {
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 2;
-            ctx.strokeRect(
-                object.x - 3, object.y - 3,
-                object.width + 6, object.height + 6
-            );
-        }
+    nameInput.addEventListener("change", () => {
+        object.name = nameInput.value || object.type;
+        snapshot();
+        renderSceneList();
+        status("Object renamed.");
     });
+
+    nameField.append(nameLabel, nameInput);
+    inspector.appendChild(nameField);
+
+    const typeLabel = document.createElement("div");
+    typeLabel.className = "field";
+    typeLabel.innerHTML =
+        '<label>Object Type</label><div>' + object.type + '</div>';
+
+    inspector.appendChild(typeLabel);
+
+    const positionTitle = document.createElement("div");
+    positionTitle.className = "section-title";
+    positionTitle.textContent = "Transform";
+    inspector.appendChild(positionTitle);
+
+    const position = document.createElement("div");
+    position.className = "two-fields";
+    position.append(
+        makeField("Position X", "x", object.x),
+        makeField("Position Y", "y", object.y)
+    );
+    inspector.appendChild(position);
+
+    const size = document.createElement("div");
+    size.className = "two-fields";
+    size.append(
+        makeField("Width", "width", object.width),
+        makeField("Height", "height", object.height)
+    );
+    inspector.appendChild(size);
+
+    inspector.appendChild(
+        makeField("Color", "color", object.color, "color")
+    );
+
+    if (object.type === "Text") {
+        inspector.appendChild(
+            makeField("Font Size", "fontSize", object.fontSize)
+        );
+
+        const textField = document.createElement("div");
+        textField.className = "field";
+
+        const textLabel = document.createElement("label");
+        textLabel.textContent = "Text Content";
+
+        const textInput = document.createElement("input");
+        textInput.value = object.text;
+
+        textInput.addEventListener("change", () => {
+            object.text = textInput.value;
+            snapshot();
+            render();
+        });
+
+        textField.append(textLabel, textInput);
+        inspector.appendChild(textField);
+    }
+
+    const remove = document.createElement("button");
+    remove.className = "danger";
+    remove.textContent = "Delete Object";
+
+    remove.addEventListener("click", deleteSelected);
+
+    inspector.appendChild(remove);
 }
 
 function render() {
     drawScene();
     renderSceneList();
     renderInspector();
+
+    objectCount.textContent =
+        objects.length + (objects.length === 1 ? " object" : " objects");
 }
 
-function canvasPosition(event) {
+/* OBJECT SELECTION AND MOVEMENT */
+
+function getCanvasPosition(event) {
     const rect = canvas.getBoundingClientRect();
+
     return {
         x: (event.clientX - rect.left) * canvas.width / rect.width,
         y: (event.clientY - rect.top) * canvas.height / rect.height
     };
 }
 
+function hitTest(object, x, y) {
+    return (
+        x >= object.x &&
+        x <= object.x + object.width &&
+        y >= object.y &&
+        y <= object.y + object.height
+    );
+}
+
 canvas.addEventListener("pointerdown", event => {
     if (playing) return;
 
-    const point = canvasPosition(event);
+    const point = getCanvasPosition(event);
 
     for (let i = objects.length - 1; i >= 0; i--) {
         const object = objects[i];
 
-        if (
-            point.x >= object.x &&
-            point.x <= object.x + object.width &&
-            point.y >= object.y &&
-            point.y <= object.y + object.height
-        ) {
-            selectObject(object.id);
-            dragObject = object;
-            dragOffset.x = point.x - object.x;
-            dragOffset.y = point.y - object.y;
+        if (hitTest(object, point.x, point.y)) {
+            selectedId = object.id;
+
+            isDragging = true;
+            dragOffsetX = point.x - object.x;
+            dragOffsetY = point.y - object.y;
+
             canvas.setPointerCapture(event.pointerId);
+
+            render();
             return;
         }
     }
 
-    selectObject(null);
+    selectedId = null;
+    render();
 });
 
 canvas.addEventListener("pointermove", event => {
-    if (!dragObject || playing) return;
+    if (!isDragging || playing) return;
 
-    const point = canvasPosition(event);
-    dragObject.x = Math.round(point.x - dragOffset.x);
-    dragObject.y = Math.round(point.y - dragOffset.y);
+    const object = getSelected();
+    if (!object) return;
+
+    const point = getCanvasPosition(event);
+
+    object.x = Math.round(point.x - dragOffsetX);
+    object.y = Math.round(point.y - dragOffsetY);
 
     drawScene();
-    renderSceneList();
+    renderInspector();
 });
 
-canvas.addEventListener("pointerup", () => {
-    if (dragObject) {
-        dragObject = null;
+function finishDragging() {
+    if (isDragging) {
+        isDragging = false;
         snapshot();
         render();
-        status("Object position updated.");
-    }
-});
-
-function saveProject() {
-    const project = {
-        name: "My First Game",
-        version: "0.2.0",
-        objects,
-        nextId
-    };
-
-    localStorage.setItem(
-        "rej-engine-project",
-        JSON.stringify(project)
-    );
-
-    status("Project saved in this browser.");
-}
-
-function loadProject() {
-    const saved = localStorage.getItem("rej-engine-project");
-
-    if (!saved) {
-        status("No saved project found.");
-        return;
-    }
-
-    try {
-        const project = JSON.parse(saved);
-        objects = project.objects || [];
-        nextId = project.nextId || 1;
-        selectedId = null;
-        snapshot();
-        render();
-        status("Project loaded.");
-    } catch {
-        status("Could not load the saved project.");
+        status("Object moved.");
     }
 }
+
+canvas.addEventListener("pointerup", finishDragging);
+canvas.addEventListener("pointercancel", finishDragging);
+
+/* DELETE OBJECT */
+
+function deleteSelected() {
+    if (!selectedId) return;
+
+    objects = objects.filter(object => object.id !== selectedId);
+    selectedId = null;
+
+    snapshot();
+    render();
+
+    status("Object deleted.");
+}
+
+/* PROJECT MANAGEMENT */
 
 function newProject() {
-    if (!confirm("Create a new project? Unsaved changes will be lost.")) {
+    if (!confirm("Create a new project? Unsaved changes may be lost.")) {
         return;
     }
 
     stopGame();
+
     objects = [];
     selectedId = null;
     nextId = 1;
+
+    history = [];
+    historyIndex = -1;
+
     snapshot();
     render();
+
     status("New project created.");
 }
+
+function saveProject() {
+    try {
+        const project = {
+            name: "My REJ Project",
+            version: "0.3",
+            width: canvas.width,
+            height: canvas.height,
+            objects,
+            nextId
+        };
+
+        localStorage.setItem(
+            "rej_engine_project",
+            JSON.stringify(project)
+        );
+
+        status("Project saved in this browser.");
+    } catch (error) {
+        status("Could not save project.");
+    }
+}
+
+function loadProject() {
+    try {
+        const saved = localStorage.getItem("rej_engine_project");
+
+        if (!saved) {
+            status("No saved project found.");
+            return;
+        }
+
+        const project = JSON.parse(saved);
+
+        objects = project.objects || [];
+        nextId = project.nextId || 1;
+        selectedId = null;
+
+        snapshot();
+        render();
+
+        status("Project loaded.");
+    } catch (error) {
+        status("Could not load project.");
+    }
+}
+
+/* IMPORT IMAGES */
+
+function importAssets(event) {
+    const files = Array.from(event.target.files || []);
+
+    files.forEach(file => {
+        if (!file.type.startsWith("image/")) return;
+
+        const reader = new FileReader();
+
+        reader.onload = () => {
+            const image = new Image();
+
+            image.onload = () => {
+                const asset = {
+                    id: Date.now() + Math.random(),
+                    name: file.name,
+                    src: reader.result,
+                    image
+                };
+
+                assets.push(asset);
+                renderAssets();
+                render();
+
+                status(file.name + " imported.");
+            };
+
+            image.src = reader.result;
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    event.target.value = "";
+}
+
+function renderAssets() {
+    assetGrid.innerHTML = "";
+
+    if (assets.length === 0) {
+        assetGrid.innerHTML =
+            '<div class="asset-card">No assets yet</div>';
+        return;
+    }
+
+    assets.forEach(asset => {
+        const card = document.createElement("div");
+        card.className = "asset-card";
+
+        const image = document.createElement("img");
+        image.src = asset.src;
+
+        const name = document.createElement("div");
+        name.textContent = asset.name;
+        name.style.fontSize = "10px";
+        name.style.marginTop = "5px";
+
+        card.append(image, name);
+
+        card.addEventListener("click", () => {
+            const object = {
+                id: nextId++,
+                name: "Image " + nextId,
+                type: "Image",
+                x: 300,
+                y: 170,
+                width: 120,
+                height: 100,
+                color: "#ffffff",
+                text: "",
+                assetId: asset.id
+            };
+
+            objects.push(object);
+            selectedId = object.id;
+
+            snapshot();
+            render();
+
+            status("Image added to scene.");
+        });
+
+        assetGrid.appendChild(card);
+    });
+}
+
+/* GAME PREVIEW */
 
 function playGame() {
     if (playing) return;
 
     playing = true;
-    document.getElementById("viewportStatus").textContent = "PLAYING";
-    status("Game preview running.");
 
-    function loop() {
+    document.getElementById("playButton").classList.add("active");
+
+    status("Game running.");
+
+    function frame() {
         if (!playing) return;
+
         drawScene();
-        animationFrame = requestAnimationFrame(loop);
+        animationFrame = requestAnimationFrame(frame);
     }
 
-    loop();
+    frame();
 }
 
 function stopGame() {
     playing = false;
 
-    if (animationFrame) {
+    if (animationFrame !== null) {
         cancelAnimationFrame(animationFrame);
         animationFrame = null;
     }
 
-    document.getElementById("viewportStatus").textContent = "EDIT MODE";
-    render();
-    status("Game preview stopped.");
+    document.getElementById("playButton").classList.remove("active");
+
+    drawScene();
+    status("Game stopped.");
 }
 
-function importAsset(event) {
-    const file = event.target.files[0];
-    if (!file) return;
+/* KEYBOARD SHORTCUTS */
 
-    const url = URL.createObjectURL(file);
-    const image = new Image();
+document.addEventListener("keydown", event => {
+    const tag = document.activeElement.tagName;
 
-    image.onload = () => {
-        const object = {
-            id: nextId++,
-            name: file.name,
-            type: "Image",
-            x: 350,
-            y: 180,
-            width: image.width,
-            height: image.height,
-            color: "#ffffff",
-            imageUrl: url
-        };
+    if (tag === "INPUT" || tag === "TEXTAREA") return;
 
-        objects.push(object);
-        selectedId = object.id;
-        snapshot();
-        render();
-        status("Image imported into the current session.");
-    };
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        saveProject();
+    }
 
-    image.src = url;
-}
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
+        event.preventDefault();
+        undo();
+    }
 
-const originalDrawScene = drawScene;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "y") {
+        event.preventDefault();
+        redo();
+    }
 
-drawScene = function() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.fillStyle = "#151515";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (event.key === "Delete" || event.key === "Backspace") {
+        deleteSelected();
+    }
 
-    objects.forEach(object => {
-        if (object.type === "Image" && object.imageUrl) {
-            if (!object.imageElement) {
-                object.imageElement = new Image();
-                object.imageElement.src = object.imageUrl;
-            }
+    if (event.key === "Escape") {
+        stopGame();
+    }
+});
 
-            if (object.imageElement.complete) {
-                ctx.drawImage(
-                    object.imageElement,
-                    object.x, object.y,
-                    object.width, object.height
-                );
-            }
-        } else if (object.type === "Circle") {
-            ctx.fillStyle = object.color;
-            ctx.beginPath();
-            ctx.ellipse(
-                object.x + object.width / 2,
-                object.y + object.height / 2,
-                object.width / 2,
-                object.height / 2,
-                0, 0, Math.PI * 2
-            );
-            ctx.fill();
-        } else if (object.type === "Text") {
-            ctx.fillStyle = object.color;
-            ctx.font = "28px Arial";
-            ctx.fillText(object.text, object.x, object.y + 30);
-        } else {
-            ctx.fillStyle = object.color;
-            ctx.fillRect(
-                object.x, object.y,
-                object.width, object.height
-            );
-        }
+/* START REJ ENGINE */
 
-        if (object.id === selectedId && !playing) {
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 2;
-            ctx.strokeRect(
-                object.x - 3, object.y - 3,
-                object.width + 6, object.height + 6
-            );
+snapshot();
+render();
+
+status("REJ ENGINE initialized successfully.");
+
+</script>
+
+</body>
+</html>
