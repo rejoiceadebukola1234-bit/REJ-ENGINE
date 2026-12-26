@@ -1,4 +1,3 @@
-
 #include "rej/core/application.hpp"
 #include "rej/core/logger.hpp"
 
@@ -23,6 +22,8 @@ bool Application::initialize()
     }
 
     Logger::info("Initializing REJ ENGINE...");
+
+    runtime_.start();
 
     initialized_ = true;
 
@@ -97,9 +98,13 @@ void Application::run(std::uint32_t frame_limit)
 
     Logger::info(
         "Average frame time: " +
-        std::to_string(
-            frame_stats_.average_frame_time() * 1000.0
-        ) +
+        std::to_string(frame_stats_.average_frame_time() * 1000.0) +
+        " ms"
+    );
+
+    Logger::info(
+        "Runtime uptime: " +
+        std::to_string(runtime_.uptime_milliseconds()) +
         " ms"
     );
 
@@ -116,6 +121,8 @@ void Application::shutdown()
     running_ = false;
 
     Logger::info("Shutting down REJ ENGINE...");
+
+    runtime_.stop();
 
     initialized_ = false;
 
