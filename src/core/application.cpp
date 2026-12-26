@@ -21,6 +21,10 @@ bool Application::initialize()
         return true;
     }
 
+    const EngineConfig& config = config_manager_.get_config();
+
+    Logger::info(config.engine_name + " v" + config.version);
+
     Logger::info("Initializing REJ ENGINE...");
 
     runtime_.start();
@@ -28,6 +32,27 @@ bool Application::initialize()
     initialized_ = true;
 
     Logger::info("Application initialized successfully.");
+
+    Logger::info(
+        "Target FPS: " +
+        std::to_string(config.target_fps)
+    );
+
+    Logger::info(
+        "Window resolution: " +
+        std::to_string(config.window_width) + "x" +
+        std::to_string(config.window_height)
+    );
+
+    Logger::info(
+        std::string("VSync: ") +
+        (config.vsync_enabled ? "Enabled" : "Disabled")
+    );
+
+    Logger::info(
+        std::string("Debug mode: ") +
+        (config.debug_mode ? "Enabled" : "Disabled")
+    );
 
     return true;
 }
@@ -50,6 +75,13 @@ void Application::run(std::uint32_t frame_limit)
 
     std::uint32_t frame_count = 0;
 
+    const EngineConfig& config = config_manager_.get_config();
+
+    const auto target_frame_time =
+        std::chrono::duration<double>(
+            1.0 / static_cast<double>(config.target_fps)
+        );
+
     while (running_ &&
            (frame_limit == 0 || frame_count < frame_limit))
     {
@@ -64,9 +96,14 @@ void Application::run(std::uint32_t frame_limit)
 
         ++frame_count;
 
-        std::this_thread::sleep_for(
-            std::chrono::milliseconds(1)
-        );
+        if (config.target_fps > 0)
+        {
+            std::this_thread::sleep_for(
+                std::chrono::duration_cast<std::chrono::milliseconds>(
+                    target_frame_time
+                )
+            );
+        }
     }
 
     running_ = false;
