@@ -1,3 +1,5 @@
+#include <chrono>
+#include <thread>
 #include "rej/core/thread_manager.hpp"
 #include "rej/core/application.hpp"
 #include "rej/core/logger.hpp"
