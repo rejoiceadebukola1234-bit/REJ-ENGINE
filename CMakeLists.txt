@@ -20,6 +20,7 @@ add_executable(rej_engine
     src/core/config_manager.cpp
     src/core/event_dispatcher.cpp
     src/network/http_client.cpp
+    src/network/api_client.cpp
     src/network/json_value.cpp
     src/network/json_parser.cpp
     src/network/json_writer.cpp
