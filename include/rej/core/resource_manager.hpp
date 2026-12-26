@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+#include <utility>
 #include <memory>
 #include <string>
 #include <unordered_map>
