@@ -3,28 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>REJ ENGINE | Official Development Dashboard</title>
+<title>REJ ENGINE | Game Studio</title>
 
 <style>
 :root {
-    --bg: #080d18;
-    --panel: #111a2b;
-    --panel2: #142139;
-    --border: #26334a;
-    --text: #e8eef9;
-    --muted: #91a0b8;
-    --blue: #45a3ff;
-    --green: #35d6a2;
-    --yellow: #f4c65e;
+    --bg: #000000;
+    --panel: #090909;
+    --panel2: #101010;
+    --border: #242424;
+    --text: #eeeeee;
+    --muted: #858585;
+    --blue: #278cff;
+    --green: #22c98b;
 }
 
 * {
     box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
 }
 
 body {
@@ -32,387 +26,312 @@ body {
     background: var(--bg);
     color: var(--text);
     font-family: Arial, sans-serif;
+    font-size: 13px;
+    overflow-x: hidden;
 }
 
-a {
-    color: var(--blue);
+button, input, textarea {
+    font: inherit;
+}
+
+button {
+    background: #171717;
+    color: white;
+    border: 1px solid var(--border);
+    padding: 9px 13px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #252525;
+}
+
+button.primary {
+    background: var(--blue);
+    border-color: var(--blue);
+}
+
+button.danger {
+    color: #ff7474;
 }
 
 header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    background: rgba(8,13,24,.96);
-    border-bottom: 1px solid var(--border);
-    padding: 17px 4%;
+    height: 58px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 20px;
+    padding: 0 18px;
+    background: #050505;
+    border-bottom: 1px solid var(--border);
 }
 
 .logo {
-    font-size: 21px;
+    font-size: 19px;
     font-weight: bold;
-    white-space: nowrap;
 }
 
 .logo span {
     color: var(--blue);
 }
 
-nav {
+.header-right {
     display: flex;
-    gap: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-}
-
-nav a {
+    align-items: center;
+    gap: 10px;
     color: var(--muted);
-    text-decoration: none;
-    font-size: 13px;
 }
 
-nav a:hover {
-    color: var(--blue);
-}
-
-.version {
+.status-dot {
     color: var(--green);
-    font-size: 11px;
+}
+
+.toolbar {
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 15px;
+    border-bottom: 1px solid var(--border);
+    background: #080808;
+    overflow-x: auto;
+}
+
+.toolbar button {
     white-space: nowrap;
 }
 
-main {
-    max-width: 1250px;
-    margin: auto;
-    padding: 25px;
-}
-
-.hero {
-    padding: 55px 35px;
-    margin: 12px 0 45px;
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    background: linear-gradient(120deg,#101c31,#172b49);
-}
-
-.eyebrow {
-    color: var(--blue);
-    font-size: 11px;
-    letter-spacing: 2px;
-    font-weight: bold;
-}
-
-.hero h1 {
-    font-size: clamp(34px,6vw,58px);
-    line-height: 1.1;
-    margin: 18px 0;
-}
-
-.hero h1 span {
-    color: var(--blue);
-}
-
-.hero p {
+.project-name {
     color: var(--muted);
-    line-height: 1.8;
-    max-width: 750px;
+    margin-right: auto;
+    white-space: nowrap;
 }
 
-.button {
-    display: inline-block;
-    padding: 13px 18px;
-    border-radius: 7px;
-    background: var(--blue);
-    color: #06101e;
-    font-weight: bold;
-    text-decoration: none;
-    margin: 12px 8px 0 0;
-    border: 1px solid var(--blue);
-    cursor: pointer;
-}
-
-.button.secondary {
-    background: transparent;
-    color: var(--text);
-    border-color: var(--border);
-}
-
-.section {
-    margin: 45px 0;
-    scroll-margin-top: 85px;
-}
-
-.section h2 {
-    font-size: 23px;
-    margin-bottom: 8px;
-}
-
-.subtitle {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.7;
-    margin-bottom: 20px;
-}
-
-.grid {
+.workspace {
     display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
-    gap: 15px;
+    grid-template-columns: 220px minmax(250px, 1fr) 245px;
+    min-height: 570px;
 }
 
-.card {
+.panel {
     background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    padding: 20px;
-}
-
-.card h3 {
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: normal;
-}
-
-.value {
-    font-size: 25px;
-    font-weight: bold;
-    color: var(--blue);
-    margin: 12px 0;
-}
-
-.description {
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.6;
-}
-
-.system-card strong {
-    font-size: 14px;
-}
-
-.status {
-    display: block;
-    margin-top: 15px;
-    color: var(--green);
-    font-size: 10px;
-    font-weight: bold;
-}
-
-.planned {
-    color: var(--yellow);
-}
-
-/* SOURCE CODE EXPLORER */
-
-.source-layout {
-    display: grid;
-    grid-template-columns: 290px minmax(0,1fr);
-    gap: 16px;
-}
-
-.file-panel,
-.code-panel {
+    border-right: 1px solid var(--border);
     min-width: 0;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 11px;
+}
+
+.panel:last-child {
+    border-right: 0;
+    border-left: 1px solid var(--border);
+}
+
+.panel-title {
+    padding: 15px;
+    font-weight: bold;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+}
+
+.panel-content {
+    padding: 13px;
+}
+
+.scene-item {
+    padding: 11px;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    color: #bbb;
+}
+
+.scene-item:hover,
+.scene-item.active {
+    background: #17263a;
+    color: white;
+}
+
+.scene-item span {
+    margin-right: 8px;
+}
+
+.center {
+    background: #050505;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.viewport-heading {
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted);
+}
+
+.canvas-area {
+    min-height: 410px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: #050505;
+    background-image:
+        radial-gradient(#252525 1px, transparent 1px);
+    background-size: 20px 20px;
     overflow: hidden;
 }
 
-.panel-heading {
-    padding: 17px;
-    border-bottom: 1px solid var(--border);
-}
-
-.panel-heading h3 {
-    margin: 0;
-    font-size: 15px;
-}
-
-.panel-heading p {
-    color: var(--muted);
-    font-size: 11px;
-    margin-bottom: 0;
-}
-
-.search {
+#gameCanvas {
     width: 100%;
-    margin-top: 13px;
-    padding: 12px;
-    background: var(--bg);
-    color: var(--text);
+    max-width: 850px;
+    aspect-ratio: 16 / 9;
+    background: #151515;
+    border: 1px solid #414141;
+    display: block;
+    touch-action: none;
+}
+
+.inspector-section {
+    margin-bottom: 22px;
+}
+
+.inspector-section h4 {
+    color: #aaa;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.field {
+    margin-bottom: 12px;
+}
+
+.field label {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.field input,
+.field textarea {
+    width: 100%;
+    background: #050505;
+    color: white;
     border: 1px solid var(--border);
-    border-radius: 7px;
+    padding: 9px;
+    border-radius: 5px;
     outline: none;
 }
 
-.search:focus {
+.field input:focus,
+.field textarea:focus {
     border-color: var(--blue);
 }
 
-.file-list {
-    padding: 8px;
-    max-height: 540px;
-    overflow-y: auto;
+.field textarea {
+    resize: vertical;
+    min-height: 70px;
 }
 
-.folder-label {
-    color: var(--blue);
-    font-size: 11px;
-    font-weight: bold;
-    padding: 12px 8px 5px;
-    text-transform: uppercase;
-}
-
-.file-button {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    color: var(--muted);
-    border: 0;
-    border-radius: 6px;
-    padding: 10px 9px;
-    font-size: 12px;
-    cursor: pointer;
-    overflow-wrap: anywhere;
-}
-
-.file-button:hover,
-.file-button.active {
-    background: var(--panel2);
-    color: var(--blue);
-}
-
-.file-icon {
-    color: var(--blue);
-    margin-right: 7px;
-}
-
-.code-toolbar {
-    padding: 14px 17px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    border-bottom: 1px solid var(--border);
-}
-
-#fileName {
-    font-size: 12px;
-    overflow-wrap: anywhere;
-}
-
-.code-actions {
-    display: flex;
-    gap: 8px;
-}
-
-.small-button {
-    background: var(--panel2);
-    border: 1px solid var(--border);
-    color: var(--text);
-    border-radius: 5px;
-    padding: 8px 11px;
-    font-size: 11px;
-    text-decoration: none;
-    cursor: pointer;
-}
-
-.small-button:hover {
-    border-color: var(--blue);
-}
-
-.code-content {
-    padding: 18px;
-    min-height: 400px;
-    max-height: 600px;
-    overflow: auto;
-}
-
-pre {
-    margin: 0;
-    white-space: pre;
-    color: #c7d7ed;
-    font-family: Consolas,monospace;
-    font-size: 12px;
-    line-height: 1.7;
-    tab-size: 4;
-}
-
-.message {
-    color: var(--muted);
-    font-size: 13px;
-    line-height: 1.7;
-    padding: 25px 5px;
-}
-
-.source-meta {
-    color: var(--muted);
-    font-size: 11px;
-    padding: 12px 17px;
+.assets {
     border-top: 1px solid var(--border);
+    background: #090909;
+    padding: 14px;
 }
 
-.tech-card .value {
-    font-size: 22px;
+.assets-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 13px;
 }
 
-.about {
-    line-height: 2.1;
-    color: var(--muted);
+.asset-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.asset {
+    background: #151515;
+    border: 1px solid var(--border);
+    padding: 12px;
+    border-radius: 6px;
+    min-width: 100px;
+    color: #bbb;
+    cursor: pointer;
+}
+
+.asset:hover {
+    border-color: var(--blue);
+}
+
+#status {
+    color: var(--green);
+    padding: 9px 15px;
+    border-top: 1px solid var(--border);
+    background: #050505;
 }
 
 footer {
-    border-top: 1px solid var(--border);
+    padding: 16px;
+    color: #666;
     text-align: center;
-    color: var(--muted);
-    padding: 30px 15px;
-    font-size: 12px;
-    margin-top: 50px;
+    border-top: 1px solid var(--border);
 }
 
-@media(max-width:800px) {
+.hidden {
+    display: none;
+}
+
+@media(max-width: 850px) {
+    .workspace {
+        grid-template-columns: 155px minmax(220px, 1fr);
+    }
+
+    .inspector {
+        grid-column: 1 / -1;
+        border-top: 1px solid var(--border);
+        border-left: 0 !important;
+    }
+}
+
+@media(max-width: 550px) {
     header {
-        flex-wrap: wrap;
-        padding: 15px 4%;
+        padding: 0 10px;
     }
 
-    nav {
-        order: 3;
-        width: 100%;
-        gap: 14px;
-        justify-content: flex-start;
+    .logo {
+        font-size: 16px;
     }
 
-    .source-layout {
-        grid-template-columns: 1fr;
+    .workspace {
+        grid-template-columns: 115px minmax(200px, 1fr);
     }
 
-    .file-list {
-        max-height: 260px;
+    .panel-content {
+        padding: 7px;
     }
 
-    .code-content {
-        min-height: 300px;
-    }
-}
-
-@media(max-width:500px) {
-    main {
-        padding: 16px;
+    .panel-title {
+        padding: 11px 7px;
     }
 
-    .hero {
-        padding: 35px 20px;
+    .canvas-area {
+        padding: 8px;
+        min-height: 250px;
     }
 
-    .hero h1 {
-        font-size: 36px;
+    .toolbar {
+        padding: 8px;
+    }
+
+    .scene-item {
+        font-size: 11px;
+        padding: 9px 5px;
     }
 }
 </style>
@@ -422,432 +341,558 @@ footer {
 
 <header>
     <div class="logo">REJ <span>ENGINE</span></div>
-
-    <nav>
-        <a href="#overview">Overview</a>
-        <a href="#architecture">Architecture</a>
-        <a href="#technology">Technology</a>
-        <a href="#source">Source Code</a>
-        <a href="#about">About</a>
-    </nav>
-
-    <div class="version">● VERSION 0.1.0</div>
+    <div class="header-right">
+        <span class="status-dot">●</span>
+        <span>STUDIO v0.2.0</span>
+    </div>
 </header>
 
-<main>
+<div class="toolbar">
+    <span class="project-name">My First Game</span>
+    <button onclick="newProject()">New</button>
+    <button onclick="saveProject()">Save</button>
+    <button onclick="loadProject()">Open</button>
+    <button onclick="undo()">Undo</button>
+    <button onclick="redo()">Redo</button>
+    <button class="primary" onclick="playGame()">▶ Play</button>
+    <button onclick="stopGame()">■ Stop</button>
+</div>
 
-<section class="hero">
-    <div class="eyebrow">INDEPENDENT GAME ENGINE DEVELOPMENT</div>
+<div class="workspace">
 
-    <h1>Building the future<br>with <span>REJ ENGINE.</span></h1>
-
-    <p>
-        REJ ENGINE is an independently developed C++20 game engine project.
-        Explore its engineering architecture, core systems, networking
-        capabilities, actual source code and ongoing development.
-    </p>
-
-    <a class="button" href="#source">Explore Source Code</a>
-    <a class="button secondary" href="#architecture">Explore Architecture</a>
-    <a class="button secondary"
-       href="https://github.com/rejoiceadebukola1234-bit/REJ-ENGINE"
-       target="_blank" rel="noopener">GitHub Repository</a>
-</section>
-
-<section class="section" id="overview">
-    <h2>Engine Overview</h2>
-    <p class="subtitle">Current project configuration and development modules.</p>
-
-    <div class="grid">
-        <div class="card">
-            <h3>ENGINE VERSION</h3>
-            <div class="value">0.1.0</div>
-            <p class="description">Current development version</p>
+    <!-- SCENE HIERARCHY -->
+    <aside class="panel">
+        <div class="panel-title">
+            Scene
+            <button onclick="addObject()" title="Add object">+</button>
         </div>
 
-        <div class="card">
-            <h3>PROGRAMMING LANGUAGE</h3>
-            <div class="value">C++20</div>
-            <p class="description">Modern C++ standard</p>
+        <div class="panel-content" id="sceneList">
         </div>
 
-        <div class="card">
-            <h3>BUILD SYSTEM</h3>
-            <div class="value">CMake</div>
-            <p class="description">Project configuration and compilation</p>
+        <div class="panel-title">Create Object</div>
+
+        <div class="panel-content">
+            <button onclick="addObject('Rectangle')">+ Rectangle</button>
+            <br><br>
+            <button onclick="addObject('Circle')">+ Circle</button>
+            <br><br>
+            <button onclick="addObject('Text')">+ Text</button>
+        </div>
+    </aside>
+
+    <!-- GAME VIEWPORT -->
+    <main class="center">
+        <div class="viewport-heading">
+            <span>GAME VIEWPORT</span>
+            <span id="viewportStatus">EDIT MODE</span>
         </div>
 
-        <div class="card">
-            <h3>IMPLEMENTED MODULES</h3>
-            <div class="value">14</div>
-            <p class="description">Implemented software systems shown below</p>
+        <div class="canvas-area">
+            <canvas id="gameCanvas" width="960" height="540"></canvas>
         </div>
+    </main>
+
+    <!-- INSPECTOR -->
+    <aside class="panel inspector">
+        <div class="panel-title">Inspector</div>
+
+        <div class="panel-content" id="inspector">
+            <p style="color:#858585">
+                Select an object to edit its properties.
+            </p>
+        </div>
+    </aside>
+
+</div>
+
+<!-- ASSET PANEL -->
+<section class="assets">
+    <div class="assets-header">
+        <strong>ASSET LIBRARY</strong>
+        <button onclick="document.getElementById('assetInput').click()">
+            Import Asset
+        </button>
+        <input id="assetInput" type="file" accept="image/*"
+               class="hidden" onchange="importAsset(event)">
+    </div>
+
+    <div class="asset-list" id="assetList">
+        <div class="asset">📁 Textures</div>
+        <div class="asset">📁 Sprites</div>
+        <div class="asset">📁 Audio</div>
+        <div class="asset">📁 Scenes</div>
     </div>
 </section>
 
-<section class="section" id="architecture">
-    <h2>Core Architecture</h2>
-    <p class="subtitle">Systems currently implemented or planned for REJ ENGINE.</p>
-
-    <div class="grid">
-
-        <div class="card system-card">
-            <strong>Logger System</strong>
-            <p class="description">Logging and diagnostics.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Timer System</strong>
-            <p class="description">High-resolution elapsed-time measurement.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Thread Manager</strong>
-            <p class="description">Asynchronous task execution.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Resource Manager</strong>
-            <p class="description">Shared resource storage and retrieval.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>File System</strong>
-            <p class="description">File reading, writing and directory operations.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Input System</strong>
-            <p class="description">Keyboard and mouse input-state management.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Event System</strong>
-            <p class="description">Event subscriptions and dispatching.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Frame Statistics</strong>
-            <p class="description">FPS and frame-time measurements.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Engine Runtime</strong>
-            <p class="description">Runtime lifecycle and uptime tracking.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Configuration Manager</strong>
-            <p class="description">Central engine configuration.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>HTTP Client</strong>
-            <p class="description">HTTP requests and HTTPS communication.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>JSON System</strong>
-            <p class="description">JSON values, parsing and serialization.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>API Client</strong>
-            <p class="description">JSON-based API communication.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Async API Client</strong>
-            <p class="description">Asynchronous API requests.</p>
-            <span class="status">● IMPLEMENTED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Graphics System</strong>
-            <p class="description">Rendering pipeline and visual output.</p>
-            <span class="status planned">● PLANNED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Physics System</strong>
-            <p class="description">Physics simulation and collision detection.</p>
-            <span class="status planned">● PLANNED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Audio System</strong>
-            <p class="description">Sound playback and audio processing.</p>
-            <span class="status planned">● PLANNED</span>
-        </div>
-
-        <div class="card system-card">
-            <strong>Scene Management</strong>
-            <p class="description">Scene organization and transitions.</p>
-            <span class="status planned">● PLANNED</span>
-        </div>
-
-    </div>
-</section>
-
-<section class="section" id="technology">
-    <h2>Technology Stack</h2>
-    <p class="subtitle">Technologies used in the current development environment.</p>
-
-    <div class="grid">
-        <div class="card tech-card">
-            <h3>LANGUAGE</h3>
-            <div class="value">C++20</div>
-            <p class="description">Engine development and systems programming.</p>
-        </div>
-
-        <div class="card tech-card">
-            <h3>BUILD SYSTEM</h3>
-            <div class="value">CMake</div>
-            <p class="description">Project configuration and compilation.</p>
-        </div>
-
-        <div class="card tech-card">
-            <h3>NETWORKING</h3>
-            <div class="value">libcurl</div>
-            <p class="description">HTTP and HTTPS communication.</p>
-        </div>
-
-        <div class="card tech-card">
-            <h3>DEVELOPMENT</h3>
-            <div class="value">Termux</div>
-            <p class="description">Android-based C++ development environment.</p>
-        </div>
-    </div>
-</section>
-
-<section class="section" id="source">
-    <h2>Source Code Explorer</h2>
-    <p class="subtitle">
-        Browse real C++ files directly from the REJ ENGINE GitHub repository.
-        Select a file to view its source code.
-    </p>
-
-    <div class="source-layout">
-
-        <div class="file-panel">
-            <div class="panel-heading">
-                <h3>Repository Files</h3>
-                <p id="fileCount">Connecting to GitHub...</p>
-                <input
-                    class="search"
-                    id="fileSearch"
-                    type="search"
-                    placeholder="Search C++ files..."
-                    autocomplete="off">
-            </div>
-
-            <div class="file-list" id="fileList">
-                <div class="message">Loading repository files...</div>
-            </div>
-        </div>
-
-        <div class="code-panel">
-            <div class="code-toolbar">
-                <span id="fileName">No file selected</span>
-
-                <div class="code-actions">
-                    <button class="small-button" id="copyButton" disabled>
-                        Copy Code
-                    </button>
-
-                    <a class="small-button"
-                       id="githubFile"
-                       href="https://github.com/rejoiceadebukola1234-bit/REJ-ENGINE"
-                       target="_blank" rel="noopener">
-                        GitHub
-                    </a>
-                </div>
-            </div>
-
-            <div class="code-content">
-                <pre id="codeOutput"><span class="message">Select a C++ file from the repository to view its contents.</span></pre>
-            </div>
-
-            <div class="source-meta" id="sourceMeta">
-                Source: GitHub repository
-            </div>
-        </div>
-
-    </div>
-</section>
-
-<section class="section" id="about">
-    <h2>About REJ ENGINE</h2>
-
-    <div class="card about">
-        <strong>Project:</strong> REJ ENGINE<br>
-        <strong>Category:</strong> C++ Game Engine<br>
-        <strong>Language:</strong> C++20<br>
-        <strong>Build Tool:</strong> CMake<br>
-        <strong>Development Environment:</strong> Termux<br>
-        <strong>Source Repository:</strong>
-        <a href="https://github.com/rejoiceadebukola1234-bit/REJ-ENGINE"
-           target="_blank" rel="noopener">GitHub</a>
-    </div>
-</section>
-
-</main>
+<div id="status">Ready. Welcome to REJ ENGINE Studio.</div>
 
 <footer>
-    REJ ENGINE © 2026 — Independent Game Engine Development
+    REJ ENGINE © 2026 — Independent Game Development Platform
 </footer>
 
 <script>
-"use strict";
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
 
-const OWNER = "rejoiceadebukola1234-bit";
-const REPOSITORY = "REJ-ENGINE";
-const BRANCH = "main";
+let objects = [];
+let selectedId = null;
+let playing = false;
+let dragObject = null;
+let dragOffset = { x: 0, y: 0 };
+let nextId = 1;
+let animationFrame = null;
+let history = [];
+let historyIndex = -1;
 
-const API_BASE =
-    `https://api.github.com/repos/${OWNER}/${REPOSITORY}`;
-
-const RAW_BASE =
-    `https://raw.githubusercontent.com/${OWNER}/${REPOSITORY}/${BRANCH}`;
-
-const fileList = document.getElementById("fileList");
-const fileSearch = document.getElementById("fileSearch");
-const fileCount = document.getElementById("fileCount");
-const fileName = document.getElementById("fileName");
-const codeOutput = document.getElementById("codeOutput");
-const githubFile = document.getElementById("githubFile");
-const sourceMeta = document.getElementById("sourceMeta");
-const copyButton = document.getElementById("copyButton");
-
-let allFiles = [];
-let selectedFile = null;
-let requestNumber = 0;
-
-const allowedExtensions = [
-    ".hpp", ".h", ".cpp", ".cc", ".cxx",
-    ".c", ".inl", ".ipp"
-];
-
-function isCppFile(path) {
-    return allowedExtensions.some(extension =>
-        path.toLowerCase().endsWith(extension)
-    );
+function status(message) {
+    document.getElementById("status").textContent = message;
 }
 
-function escapeHTML(value) {
-    return value.replace(/[&<>"']/g, character => ({
+function snapshot() {
+    history = history.slice(0, historyIndex + 1);
+    history.push(JSON.stringify(objects));
+    historyIndex++;
+    if (history.length > 30) {
+        history.shift();
+        historyIndex--;
+    }
+}
+
+function undo() {
+    if (historyIndex <= 0) return;
+    historyIndex--;
+    objects = JSON.parse(history[historyIndex]);
+    render();
+    status("Undo successful.");
+}
+
+function redo() {
+    if (historyIndex >= history.length - 1) return;
+    historyIndex++;
+    objects = JSON.parse(history[historyIndex]);
+    render();
+    status("Redo successful.");
+}
+
+function addObject(type = "Rectangle") {
+    const object = {
+        id: nextId++,
+        name: type + " " + nextId,
+        type,
+        x: 400,
+        y: 220,
+        width: 120,
+        height: 80,
+        color: "#278cff",
+        text: "Hello REJ"
+    };
+
+    if (type === "Circle") {
+        object.width = 90;
+        object.height = 90;
+    }
+
+    objects.push(object);
+    selectedId = object.id;
+    snapshot();
+    render();
+    status(type + " created.");
+}
+
+function getSelected() {
+    return objects.find(o => o.id === selectedId);
+}
+
+function selectObject(id) {
+    selectedId = id;
+    render();
+}
+
+function deleteObject() {
+    objects = objects.filter(o => o.id !== selectedId);
+    selectedId = null;
+    snapshot();
+    render();
+    status("Object deleted.");
+}
+
+function updateProperty(property, value) {
+    const object = getSelected();
+    if (!object) return;
+
+    if (property === "name" || property === "text" ||
+        property === "color") {
+        object[property] = value;
+    } else {
+        const number = Number(value);
+        if (!Number.isFinite(number)) return;
+        object[property] = number;
+    }
+
+    drawScene();
+    renderSceneList();
+}
+
+function renderSceneList() {
+    const list = document.getElementById("sceneList");
+    list.innerHTML = "";
+
+    if (objects.length === 0) {
+        list.innerHTML =
+            '<p style="color:#777">No objects yet.</p>';
+        return;
+    }
+
+    objects.forEach(object => {
+        const item = document.createElement("div");
+        item.className =
+            "scene-item" +
+            (object.id === selectedId ? " active" : "");
+
+        const icon = object.type === "Circle" ? "●" :
+                     object.type === "Text" ? "T" : "■";
+
+        item.textContent = icon + " " + object.name;
+        item.onclick = () => selectObject(object.id);
+        list.appendChild(item);
+    });
+}
+
+function renderInspector() {
+    const inspector = document.getElementById("inspector");
+    const object = getSelected();
+
+    if (!object) {
+        inspector.innerHTML =
+            '<p style="color:#858585">Select an object to edit its properties.</p>';
+        return;
+    }
+
+    inspector.innerHTML = `
+        <div class="inspector-section">
+            <h4>OBJECT PROPERTIES</h4>
+
+            <div class="field">
+                <label>Name</label>
+                <input value="${escapeAttribute(object.name)}"
+                    onchange="updateProperty('name', this.value)">
+            </div>
+
+            <div class="field">
+                <label>Position X</label>
+                <input type="number" value="${object.x}"
+                    onchange="updateProperty('x', this.value)">
+            </div>
+
+            <div class="field">
+                <label>Position Y</label>
+                <input type="number" value="${object.y}"
+                    onchange="updateProperty('y', this.value)">
+            </div>
+
+            <div class="field">
+                <label>Width</label>
+                <input type="number" min="1" value="${object.width}"
+                    onchange="updateProperty('width', this.value)">
+            </div>
+
+            <div class="field">
+                <label>Height</label>
+                <input type="number" min="1" value="${object.height}"
+                    onchange="updateProperty('height', this.value)">
+            </div>
+
+            <div class="field">
+                <label>Color</label>
+                <input type="color" value="${object.color}"
+                    onchange="updateProperty('color', this.value)">
+            </div>
+
+            ${object.type === "Text" ? `
+            <div class="field">
+                <label>Text Content</label>
+                <textarea onchange="updateProperty('text', this.value)">${escapeHtml(object.text)}</textarea>
+            </div>` : ""}
+
+            <button class="danger" onclick="deleteObject()">
+                Delete Object
+            </button>
+        </div>
+    `;
+}
+
+function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, c => ({
         "&": "&amp;",
         "<": "&lt;",
         ">": "&gt;",
         '"': "&quot;",
-        "'": "&#039;"
-    })[character]);
+        "'": "&#39;"
+    })[c]);
 }
 
-function showMessage(message) {
-    fileList.innerHTML =
-        `<div class="message">${escapeHTML(message)}</div>`;
+function escapeAttribute(value) {
+    return escapeHtml(value);
 }
 
-async function loadRepositoryFiles() {
-    showMessage("Connecting to GitHub...");
+function drawScene() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#151515";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    try {
-        const response = await fetch(
-            `${API_BASE}/git/trees/${BRANCH}?recursive=1`,
-            {
-                headers: {
-                    "Accept": "application/vnd.github+json"
-                }
-            }
-        );
+    objects.forEach(object => {
+        ctx.fillStyle = object.color;
 
-        if (!response.ok) {
-            throw new Error(
-                `GitHub returned HTTP ${response.status}.`
+        if (object.type === "Circle") {
+            ctx.beginPath();
+            ctx.ellipse(
+                object.x + object.width / 2,
+                object.y + object.height / 2,
+                object.width / 2,
+                object.height / 2,
+                0, 0, Math.PI * 2
+            );
+            ctx.fill();
+        } else if (object.type === "Text") {
+            ctx.font = "28px Arial";
+            ctx.fillText(object.text, object.x, object.y + 30);
+        } else {
+            ctx.fillRect(
+                object.x, object.y,
+                object.width, object.height
             );
         }
 
-        const data = await response.json();
-
-        if (data.truncated) {
-            throw new Error(
-                "GitHub returned an incomplete repository listing."
+        if (object.id === selectedId && !playing) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(
+                object.x - 3, object.y - 3,
+                object.width + 6, object.height + 6
             );
         }
+    });
+}
 
-        allFiles = data.tree
-            .filter(item =>
-                item.type === "blob" &&
-                (
-                    item.path.startsWith("include/") ||
-                    item.path.startsWith("src/")
-                ) &&
-                isCppFile(item.path)
-            )
-            .sort((a, b) =>
-                a.path.localeCompare(b.path)
-            );
+function render() {
+    drawScene();
+    renderSceneList();
+    renderInspector();
+}
 
-        fileCount.textContent =
-            `${allFiles.length} C++ files found`;
+function canvasPosition(event) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+        x: (event.clientX - rect.left) * canvas.width / rect.width,
+        y: (event.clientY - rect.top) * canvas.height / rect.height
+    };
+}
 
-        if (allFiles.length === 0) {
-            showMessage("No C++ files were found.");
+canvas.addEventListener("pointerdown", event => {
+    if (playing) return;
+
+    const point = canvasPosition(event);
+
+    for (let i = objects.length - 1; i >= 0; i--) {
+        const object = objects[i];
+
+        if (
+            point.x >= object.x &&
+            point.x <= object.x + object.width &&
+            point.y >= object.y &&
+            point.y <= object.y + object.height
+        ) {
+            selectObject(object.id);
+            dragObject = object;
+            dragOffset.x = point.x - object.x;
+            dragOffset.y = point.y - object.y;
+            canvas.setPointerCapture(event.pointerId);
             return;
         }
-
-        renderFileList();
-
-    } catch (error) {
-        console.error(error);
-
-        fileCount.textContent = "Unable to load files";
-
-        showMessage(
-            error.message +
-            " Check your internet connection or visit GitHub directly."
-        );
     }
-}
 
-function renderFileList() {
-    const query = fileSearch.value
-        .trim()
-        .toLowerCase();
+    selectObject(null);
+});
 
-    const filteredFiles = allFiles.filter(file =>
-        file.path.toLowerCase().includes(query)
+canvas.addEventListener("pointermove", event => {
+    if (!dragObject || playing) return;
+
+    const point = canvasPosition(event);
+    dragObject.x = Math.round(point.x - dragOffset.x);
+    dragObject.y = Math.round(point.y - dragOffset.y);
+
+    drawScene();
+    renderSceneList();
+});
+
+canvas.addEventListener("pointerup", () => {
+    if (dragObject) {
+        dragObject = null;
+        snapshot();
+        render();
+        status("Object position updated.");
+    }
+});
+
+function saveProject() {
+    const project = {
+        name: "My First Game",
+        version: "0.2.0",
+        objects,
+        nextId
+    };
+
+    localStorage.setItem(
+        "rej-engine-project",
+        JSON.stringify(project)
     );
 
-    fileList.innerHTML = "";
+    status("Project saved in this browser.");
+}
 
-    if (filteredFiles.length === 0) {
-        showMessage("No matching C++ files.");
+function loadProject() {
+    const saved = localStorage.getItem("rej-engine-project");
+
+    if (!saved) {
+        status("No saved project found.");
         return;
     }
 
-    let currentFolder = "";
+    try {
+        const project = JSON.parse(saved);
+        objects = project.objects || [];
+        nextId = project.nextId || 1;
+        selectedId = null;
+        snapshot();
+        render();
+        status("Project loaded.");
+    } catch {
+        status("Could not load the saved project.");
+    }
+}
 
-    filteredFiles.forEach(file => {
-        const lastSlash = file.path.lastIndexOf("/");
-        const folder = file.path.substring(0, lastSlash);
+function newProject() {
+    if (!confirm("Create a new project? Unsaved changes will be lost.")) {
+        return;
+    }
 
-        if (folder !== currentFolder) {
-            currentFolder = folder;
+    stopGame();
+    objects = [];
+    selectedId = null;
+    nextId = 1;
+    snapshot();
+    render();
+    status("New project created.");
+}
 
-            const folderLabel =
-            
+function playGame() {
+    if (playing) return;
+
+    playing = true;
+    document.getElementById("viewportStatus").textContent = "PLAYING";
+    status("Game preview running.");
+
+    function loop() {
+        if (!playing) return;
+        drawScene();
+        animationFrame = requestAnimationFrame(loop);
+    }
+
+    loop();
+}
+
+function stopGame() {
+    playing = false;
+
+    if (animationFrame) {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+    }
+
+    document.getElementById("viewportStatus").textContent = "EDIT MODE";
+    render();
+    status("Game preview stopped.");
+}
+
+function importAsset(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+
+    image.onload = () => {
+        const object = {
+            id: nextId++,
+            name: file.name,
+            type: "Image",
+            x: 350,
+            y: 180,
+            width: image.width,
+            height: image.height,
+            color: "#ffffff",
+            imageUrl: url
+        };
+
+        objects.push(object);
+        selectedId = object.id;
+        snapshot();
+        render();
+        status("Image imported into the current session.");
+    };
+
+    image.src = url;
+}
+
+const originalDrawScene = drawScene;
+
+drawScene = function() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#151515";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    objects.forEach(object => {
+        if (object.type === "Image" && object.imageUrl) {
+            if (!object.imageElement) {
+                object.imageElement = new Image();
+                object.imageElement.src = object.imageUrl;
+            }
+
+            if (object.imageElement.complete) {
+                ctx.drawImage(
+                    object.imageElement,
+                    object.x, object.y,
+                    object.width, object.height
+                );
+            }
+        } else if (object.type === "Circle") {
+            ctx.fillStyle = object.color;
+            ctx.beginPath();
+            ctx.ellipse(
+                object.x + object.width / 2,
+                object.y + object.height / 2,
+                object.width / 2,
+                object.height / 2,
+                0, 0, Math.PI * 2
+            );
+            ctx.fill();
+        } else if (object.type === "Text") {
+            ctx.fillStyle = object.color;
+            ctx.font = "28px Arial";
+            ctx.fillText(object.text, object.x, object.y + 30);
+        } else {
+            ctx.fillStyle = object.color;
+            ctx.fillRect(
+                object.x, object.y,
+                object.width, object.height
+            );
+        }
+
+        if (object.id === selectedId && !playing) {
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(
+                object.x - 3, object.y - 3,
+                object.width + 6, object.height + 6
+            );
