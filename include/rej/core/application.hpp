@@ -1,3 +1,4 @@
+
 #pragma once
 
 #include <cstdint>
@@ -5,6 +6,7 @@
 #include "rej/core/frame_stats.hpp"
 #include "rej/core/engine_runtime.hpp"
 #include "rej/core/config_manager.hpp"
+#include "rej/core/event_dispatcher.hpp"
 
 namespace rej {
 
@@ -28,6 +30,7 @@ private:
     FrameStats frame_stats_;
     EngineRuntime runtime_;
     ConfigManager config_manager_;
+    EventDispatcher event_dispatcher_;
 };
 
 }
