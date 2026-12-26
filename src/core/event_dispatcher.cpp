@@ -1,4 +1,7 @@
+
 #include "rej/core/event_dispatcher.hpp"
+
+#include <utility>
 
 namespace rej {
 
@@ -7,7 +10,12 @@ void EventDispatcher::subscribe(
     EventCallback callback
 )
 {
-    listeners_[type].push_back(callback);
+    if (!callback)
+    {
+        return;
+    }
+
+    listeners_[type].push_back(std::move(callback));
 }
 
 void EventDispatcher::dispatch(Event& event)
@@ -19,7 +27,11 @@ void EventDispatcher::dispatch(Event& event)
         return;
     }
 
-    for (auto& callback : iterator->second)
+    // Copy callbacks so subscriptions can change safely
+    // without invalidating the active iteration.
+    auto callbacks = iterator->second;
+
+    for (auto& callback : callbacks)
     {
         if (event.handled)
         {
