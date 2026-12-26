@@ -1,80 +1,83 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <meta name="theme-color" content="#080d18">
-    <meta name="description" content="Official REJ ENGINE development dashboard. Explore the architecture, technology and development progress of the REJ C++ game engine.">
 
-    <title>REJ ENGINE | Development Dashboard</title>
+    <title>REJ ENGINE | Independent Game Engine Development</title>
+
+    <meta name="description" content="Explore REJ ENGINE, an independently developed C++20 game engine. Browse its architecture, technology, development progress and actual C++ source code.">
 
     <style>
         :root {
             --background: #080d18;
             --surface: #101827;
-            --surface-light: #162236;
-            --border: #25334a;
-            --text: #edf4ff;
-            --muted: #91a2ba;
-            --blue: #48a5ff;
-            --green: #36d399;
-            --yellow: #f5c66b;
-            --purple: #a78bfa;
+            --surface-light: #172338;
+            --border: #202c40;
+            --text: #e8eef8;
+            --muted: #94a3b8;
+            --blue: #459cff;
+            --green: #34d399;
+            --yellow: #fbbf24;
         }
 
         * {
             box-sizing: border-box;
-            margin: 0;
-            padding: 0;
         }
 
         html {
             scroll-behavior: smooth;
+            scroll-padding-top: 90px;
         }
 
         body {
+            margin: 0;
             background: var(--background);
             color: var(--text);
-            font-family: Arial, sans-serif;
+            font-family: Arial, Helvetica, sans-serif;
             line-height: 1.6;
         }
 
         a {
             color: var(--blue);
-            text-decoration: none;
         }
 
-        a:hover {
-            text-decoration: underline;
+        button,
+        input {
+            font: inherit;
         }
+
+        .container {
+            width: min(1180px, 92%);
+            margin: auto;
+        }
+
+        /* HEADER */
 
         header {
             position: sticky;
             top: 0;
-            z-index: 10;
-            background: rgba(8, 13, 24, 0.95);
-            backdrop-filter: blur(14px);
+            z-index: 20;
+            background: rgba(8, 13, 24, 0.96);
             border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(12px);
         }
 
         .navbar {
-            max-width: 1250px;
-            min-height: 72px;
-            margin: auto;
-            padding: 0 25px;
+            min-height: 66px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
+            justify-content: space-between;
             gap: 20px;
         }
 
         .logo {
-            font-size: 23px;
-            font-weight: 800;
-            letter-spacing: 1px;
-            color: white;
+            color: var(--text);
+            font-size: 19px;
+            font-weight: bold;
+            text-decoration: none;
+            white-space: nowrap;
         }
 
         .logo span {
@@ -83,57 +86,59 @@
 
         nav {
             display: flex;
-            gap: 22px;
-            flex-wrap: wrap;
+            align-items: center;
+            gap: 24px;
         }
 
         nav a {
             color: var(--muted);
-            font-size: 13px;
+            font-size: 12px;
+            text-decoration: none;
         }
 
         nav a:hover {
-            color: white;
+            color: var(--blue);
         }
 
         .version {
             color: var(--green);
-            font-size: 11px;
+            font-size: 10px;
             font-weight: bold;
             white-space: nowrap;
         }
 
+        /* HERO */
+
         main {
-            max-width: 1250px;
-            margin: auto;
-            padding: 55px 25px;
+            padding-top: 8px;
         }
 
         .hero {
-            padding: 48px 35px;
-            border: 1px solid var(--border);
-            border-radius: 18px;
+            margin-top: 12px;
+            padding: 48px 36px;
+            border: 1px solid #263c5a;
+            border-radius: 16px;
             background:
                 radial-gradient(
                     circle at 90% 10%,
-                    rgba(72, 165, 255, 0.16),
+                    rgba(50, 130, 230, 0.18),
                     transparent 40%
                 ),
-                linear-gradient(135deg, #111d32, #0b1220);
+                linear-gradient(120deg, #101c31, #101827);
         }
 
         .eyebrow {
             color: var(--blue);
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
             letter-spacing: 2px;
-            margin-bottom: 15px;
         }
 
         .hero h1 {
-            font-size: clamp(34px, 6vw, 58px);
-            line-height: 1.15;
-            margin-bottom: 18px;
+            max-width: 760px;
+            margin: 14px 0;
+            font-size: clamp(32px, 6vw, 54px);
+            line-height: 1.12;
         }
 
         .hero h1 span {
@@ -141,126 +146,112 @@
         }
 
         .hero p {
-            max-width: 700px;
+            max-width: 650px;
             color: var(--muted);
-            font-size: 15px;
+            font-size: 14px;
         }
 
         .hero-actions {
             display: flex;
-            gap: 13px;
             flex-wrap: wrap;
-            margin-top: 27px;
+            gap: 12px;
+            margin-top: 24px;
         }
 
         .button {
             display: inline-block;
-            padding: 12px 19px;
-            border-radius: 8px;
-            font-size: 13px;
+            padding: 11px 17px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            color: var(--text);
+            font-size: 12px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .button.primary {
+            background: var(--blue);
+            border-color: var(--blue);
+            color: #06101e;
             font-weight: bold;
         }
 
-        .primary {
-            background: var(--blue);
-            color: #06101e;
+        .button:hover {
+            opacity: 0.85;
         }
 
-        .secondary {
-            border: 1px solid var(--border);
-            color: white;
-        }
+        /* GENERAL SECTIONS */
 
         .section {
-            margin-top: 48px;
+            margin-top: 42px;
         }
 
         .section-heading {
-            margin-bottom: 20px;
+            margin-bottom: 17px;
         }
 
         .section-heading h2 {
-            font-size: 22px;
-            margin-bottom: 5px;
+            margin: 0 0 4px;
+            font-size: 21px;
         }
 
         .section-heading p {
+            margin: 0;
             color: var(--muted);
-            font-size: 13px;
+            font-size: 12px;
         }
 
         .grid {
             display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(210px, 1fr));
-            gap: 17px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
         }
 
         .card {
-            background: var(--surface);
+            min-width: 0;
+            padding: 18px;
             border: 1px solid var(--border);
-            border-radius: 13px;
-            padding: 23px;
-            transition: 0.2s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-3px);
-            border-color: #45658e;
+            border-radius: 11px;
+            background: var(--surface);
         }
 
         .card-label {
             color: var(--muted);
-            font-size: 11px;
-            font-weight: bold;
+            font-size: 10px;
             letter-spacing: 1px;
         }
 
-        .metric {
-            font-size: 30px;
-            font-weight: bold;
+        .value {
+            margin-top: 6px;
             color: var(--blue);
-            margin: 8px 0;
+            font-size: 24px;
+            font-weight: bold;
         }
 
-        .card-description {
+        .description {
+            margin: 8px 0 0;
             color: var(--muted);
-            font-size: 12px;
+            font-size: 11px;
         }
+
+        /* ARCHITECTURE */
 
         .system-card {
-            min-height: 145px;
             display: flex;
             flex-direction: column;
             justify-content: space-between;
-            gap: 18px;
+            min-height: 125px;
         }
 
-        .system-card h3 {
-            font-size: 15px;
-            margin-bottom: 5px;
-        }
-
-        .system-card p {
-            font-size: 12px;
-            color: var(--muted);
+        .system-card strong {
+            font-size: 13px;
         }
 
         .status {
-            display: inline-flex;
-            align-items: center;
-            gap: 7px;
+            display: inline-block;
+            margin-top: 15px;
             font-size: 10px;
             font-weight: bold;
-            letter-spacing: 0.5px;
-        }
-
-        .status::before {
-            content: "";
-            width: 7px;
-            height: 7px;
-            border-radius: 50%;
-            background: currentColor;
         }
 
         .implemented {
@@ -271,80 +262,160 @@
             color: var(--yellow);
         }
 
-        .progress-card {
-            padding: 25px;
+        /* TECHNOLOGY */
+
+        .technology-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
         }
 
-        .progress-top {
-            display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 13px;
+        /* SOURCE EXPLORER */
+
+        .source-explorer {
+            display: grid;
+            grid-template-columns: minmax(220px, 0.85fr) minmax(0, 2fr);
+            gap: 14px;
         }
 
-        .progress-top strong {
-            font-size: 14px;
-        }
-
-        .progress-top span {
-            color: var(--blue);
-            font-size: 13px;
-            font-weight: bold;
-        }
-
-        .progress-track {
-            height: 9px;
-            border-radius: 20px;
-            background: #25334a;
+        .source-sidebar,
+        .source-viewer {
+            min-width: 0;
             overflow: hidden;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            background: var(--surface);
         }
 
-        .progress-fill {
-            height: 100%;
+        .source-sidebar {
+            padding: 15px;
+        }
+
+        .source-search {
             width: 100%;
-            background: linear-gradient(
-                90deg,
-                #2589ef,
-                #36d399
-            );
-            border-radius: 20px;
-        }
-
-        .notice {
-            margin-top: 17px;
-            color: var(--muted);
+            margin: 12px 0;
+            padding: 11px;
+            outline: none;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            background: var(--background);
+            color: var(--text);
             font-size: 12px;
         }
 
-        .tech-list {
-            display: grid;
-            grid-template-columns:
-                repeat(auto-fit, minmax(180px, 1fr));
-            gap: 12px;
+        .source-search:focus {
+            border-color: var(--blue);
         }
 
-        .tech-item {
-            padding: 16px;
+        .source-file-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            max-height: 470px;
+            overflow-y: auto;
+        }
+
+        .source-file {
+            width: 100%;
+            padding: 9px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--muted);
+            text-align: left;
+            font-size: 11px;
+            overflow-wrap: anywhere;
+            cursor: pointer;
+        }
+
+        .source-file:hover,
+        .source-file.active {
             background: var(--surface-light);
-            border: 1px solid var(--border);
-            border-radius: 9px;
-            font-size: 13px;
+            color: var(--blue);
         }
 
-        .tech-item strong {
-            display: block;
-            margin-bottom: 4px;
-        }
-
-        .tech-item span {
+        .source-toolbar {
+            min-height: 48px;
+            padding: 12px 15px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
             color: var(--muted);
             font-size: 11px;
         }
 
+        .source-toolbar button {
+            padding: 6px 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--surface-light);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 11px;
+        }
+
+        .source-code {
+            min-height: 350px;
+            max-height: 560px;
+            margin: 0;
+            padding: 17px;
+            overflow: auto;
+            color: #c7dcf5;
+            font-family: monospace;
+            font-size: 12px;
+            line-height: 1.8;
+            white-space: pre;
+            tab-size: 4;
+        }
+
+        .source-message {
+            padding: 16px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .source-footer {
+            padding: 10px 15px;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: 10px;
+        }
+
+        /* DEVELOPMENT */
+
+        .progress-item {
+            margin: 15px 0;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .progress-track {
+            height: 7px;
+            margin-top: 8px;
+            overflow: hidden;
+            border-radius: 10px;
+            background: var(--surface-light);
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: var(--blue);
+        }
+
+        /* ABOUT */
+
         .about {
-            line-height: 2.1;
             color: var(--muted);
             font-size: 13px;
+            line-height: 2;
         }
 
         .about strong {
@@ -352,54 +423,75 @@
         }
 
         footer {
-            margin-top: 60px;
-            padding: 30px 20px;
+            margin-top: 55px;
+            padding: 25px 15px;
             border-top: 1px solid var(--border);
-            text-align: center;
             color: var(--muted);
-            font-size: 12px;
+            text-align: center;
+            font-size: 11px;
         }
 
-        @media (max-width: 650px) {
-            .navbar {
-                padding: 15px 18px;
-                align-items: flex-start;
-                flex-direction: column;
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            .grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
             }
 
             nav {
-                gap: 14px;
+                gap: 12px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar {
+                min-height: 54px;
+                flex-wrap: wrap;
+                padding: 10px 0;
             }
 
-            main {
-                padding: 30px 17px;
+            nav {
+                order: 3;
+                width: 100%;
+                justify-content: space-between;
+                gap: 8px;
+            }
+
+            nav a {
+                font-size: 10px;
             }
 
             .hero {
-                padding: 32px 22px;
+                padding: 30px 20px;
             }
 
-            .grid {
-                grid-template-columns:
-                    repeat(2, minmax(0, 1fr));
-                gap: 11px;
+            .grid,
+            .technology-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
             }
 
             .card {
-                padding: 16px;
+                padding: 13px;
             }
 
-            .metric {
-                font-size: 25px;
+            .source-explorer {
+                grid-template-columns: 1fr;
             }
 
-            .system-card {
-                min-height: 155px;
+            .source-file-list {
+                max-height: 230px;
+            }
+
+            .source-code {
+                min-height: 300px;
+                font-size: 11px;
             }
         }
 
         @media (max-width: 360px) {
-            .grid {
+            .grid,
+            .technology-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -409,14 +501,17 @@
 <body>
 
 <header>
-    <div class="navbar">
+    <div class="container navbar">
 
-        <div class="logo">REJ <span>ENGINE</span></div>
+        <a class="logo" href="#overview">
+            REJ <span>ENGINE</span>
+        </a>
 
         <nav>
             <a href="#overview">Overview</a>
             <a href="#architecture">Architecture</a>
             <a href="#technology">Technology</a>
+            <a href="#source">Source Code</a>
             <a href="#about">About</a>
         </nav>
 
@@ -425,11 +520,15 @@
     </div>
 </header>
 
-<main>
+<main class="container">
+
+    <!-- HERO -->
 
     <section class="hero" id="overview">
 
-        <div class="eyebrow">INDEPENDENT GAME ENGINE DEVELOPMENT</div>
+        <div class="eyebrow">
+            INDEPENDENT GAME ENGINE DEVELOPMENT
+        </div>
 
         <h1>
             Building the future<br>
@@ -438,25 +537,30 @@
 
         <p>
             REJ ENGINE is an independently developed C++20
-            game engine project. Follow its engineering
-            architecture, core systems, networking capabilities
-            and ongoing development.
+            game engine project. Explore its engineering
+            architecture, core systems, networking capabilities,
+            actual source code and ongoing development.
         </p>
 
         <div class="hero-actions">
 
-            <a class="button primary"
-               href="https://github.com/rejoiceadebukola1234-bit/REJ-ENGINE">
+            <a class="button primary" href="#source">
                 Explore Source Code
             </a>
 
-            <a class="button secondary" href="#architecture">
+            <a class="button" href="#architecture">
                 Explore Architecture
+            </a>
+
+            <a class="button" href="https://github.com/rejoiceadebukola1234-bit/REJ-ENGINE" target="_blank" rel="noopener noreferrer">
+                GitHub Repository
             </a>
 
         </div>
 
     </section>
+
+    <!-- ENGINE OVERVIEW -->
 
     <section class="section">
 
@@ -469,31 +573,33 @@
 
             <div class="card">
                 <div class="card-label">ENGINE VERSION</div>
-                <div class="metric">0.1.0</div>
-                <p class="card-description">Current development release</p>
+                <div class="value">0.1.0</div>
+                <p class="description">Current development version</p>
             </div>
 
             <div class="card">
                 <div class="card-label">PROGRAMMING LANGUAGE</div>
-                <div class="metric">C++20</div>
-                <p class="card-description">Modern C++ standard</p>
+                <div class="value">C++20</div>
+                <p class="description">Modern C++ standard</p>
             </div>
 
             <div class="card">
                 <div class="card-label">BUILD SYSTEM</div>
-                <div class="metric">CMake</div>
-                <p class="card-description">Project configuration and compilation</p>
+                <div class="value">CMake</div>
+                <p class="description">Project configuration and compilation</p>
             </div>
 
             <div class="card">
                 <div class="card-label">IMPLEMENTED MODULES</div>
-                <div class="metric">14</div>
-                <p class="card-description">Implemented and tested software modules</p>
+                <div class="value">14</div>
+                <p class="description">Implemented software systems shown below</p>
             </div>
 
         </div>
 
     </section>
+
+    <!-- CORE ARCHITECTURE -->
 
     <section class="section" id="architecture">
 
@@ -505,260 +611,142 @@
         <div class="grid">
 
             <div class="card system-card">
-                <div>
-                    <h3>Logger System</h3>
-                    <p>Logging and diagnostics.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Logger System</strong>
+                <p class="description">Logging and diagnostics.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Timer System</h3>
-                    <p>High-resolution elapsed-time measurement.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Timer System</strong>
+                <p class="description">High-resolution elapsed-time measurement.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Thread Manager</h3>
-                    <p>Asynchronous task execution.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Thread Manager</strong>
+                <p class="description">Asynchronous task execution.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Resource Manager</h3>
-                    <p>Shared resource storage and retrieval.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Resource Manager</strong>
+                <p class="description">Shared resource storage and retrieval.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>File System</h3>
-                    <p>File reading, writing and directory operations.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>File System</strong>
+                <p class="description">File reading, writing and directory operations.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Input System</h3>
-                    <p>Keyboard and mouse input-state management.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Input System</strong>
+                <p class="description">Keyboard and mouse input-state management.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Event System</h3>
-                    <p>Event subscriptions and dispatching.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Event System</strong>
+                <p class="description">Event subscriptions and dispatching.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Frame Statistics</h3>
-                    <p>FPS and frame-time measurements.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Frame Statistics</strong>
+                <p class="description">FPS and frame-time measurements.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Engine Runtime</h3>
-                    <p>Runtime lifecycle and uptime tracking.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Engine Runtime</strong>
+                <p class="description">Runtime lifecycle and uptime tracking.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Configuration Manager</h3>
-                    <p>Central engine configuration.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Configuration Manager</strong>
+                <p class="description">Central engine configuration.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>HTTP Client</h3>
-                    <p>HTTP requests and HTTPS communication.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>HTTP Client</strong>
+                <p class="description">HTTP requests and HTTPS communication.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>JSON System</h3>
-                    <p>JSON values, parsing and serialization.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>JSON System</strong>
+                <p class="description">JSON values, parsing and serialization.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>API Client</h3>
-                    <p>JSON-based API communication.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>API Client</strong>
+                <p class="description">JSON-based API communication.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Async API Client</h3>
-                    <p>Asynchronous API requests.</p>
-                </div>
-                <span class="status implemented">IMPLEMENTED</span>
+                <strong>Async API Client</strong>
+                <p class="description">Asynchronous API requests.</p>
+                <span class="status implemented">● IMPLEMENTED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Graphics System</h3>
-                    <p>Rendering pipeline and visual output.</p>
-                </div>
-                <span class="status planned">PLANNED</span>
+                <strong>Graphics System</strong>
+                <p class="description">Rendering pipeline and visual output.</p>
+                <span class="status planned">● PLANNED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Physics System</h3>
-                    <p>Physics simulation and collision detection.</p>
-                </div>
-                <span class="status planned">PLANNED</span>
+                <strong>Physics System</strong>
+                <p class="description">Physics simulation and collision detection.</p>
+                <span class="status planned">● PLANNED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Audio System</h3>
-                    <p>Sound playback and audio processing.</p>
-                </div>
-                <span class="status planned">PLANNED</span>
+                <strong>Audio System</strong>
+                <p class="description">Sound playback and audio processing.</p>
+                <span class="status planned">● PLANNED</span>
             </div>
 
             <div class="card system-card">
-                <div>
-                    <h3>Scene Management</h3>
-                    <p>Scene organization and transitions.</p>
-                </div>
-                <span class="status planned">PLANNED</span>
+                <strong>Scene Management</strong>
+                <p class="description">Scene organization and transitions.</p>
+                <span class="status planned">● PLANNED</span>
             </div>
 
         </div>
 
     </section>
 
-    <section class="section">
-
-        <div class="section-heading">
-            <h2>Development Status</h2>
-            <p>Implementation status of the current software foundation.</p>
-        </div>
-
-        <div class="card progress-card">
-
-            <div class="progress-top">
-                <strong>Core software modules</strong>
-                <span>14 implemented</span>
-            </div>
-
-            <div class="progress-track">
-                <div class="progress-fill"></div>
-            </div>
-
-            <p class="notice">
-                The current listed software modules have been implemented.
-                This is not a percentage of the entire game engine.
-                Rendering, physics, audio and other major engine
-                capabilities remain under development.
-            </p>
-
-        </div>
-
-    </section>
+    <!-- TECHNOLOGY -->
 
     <section class="section" id="technology">
 
         <div class="section-heading">
             <h2>Technology Stack</h2>
-            <p>Technologies used in the current project.</p>
+            <p>Technologies used in the current development environment.</p>
         </div>
 
-        <div class="tech-list">
+        <div class="technology-grid">
 
-            <div class="tech-item">
-                <strong>C++20</strong>
-                <span>Core programming language</span>
+            <div class="card">
+                <div class="card-label">LANGUAGE</div>
+                <div class="value">C++20</div>
+                <p class="description">Engine development and systems programming.</p>
             </div>
 
-            <div class="tech-item">
-                <strong>CMake</strong>
-                <span>Build configuration</span>
+            <div class="card">
+                <div class="card-label">BUILD SYSTEM</div>
+                <div class="value">CMake</div>
+                <p class="description">Cross-platform project configuration.</p>
             </div>
 
-            <div class="tech-item">
-                <strong>Clang</strong>
-                <span>C++ compiler</span>
+            <div class="card">
+                <div class="card-label">NETWORKING</div>
+                <div class="value">libcurl</div>
+                <p class="description">HTTP and HTTPS communication.</p>
             </div>
-
-            <div class="tech-item">
-                <strong>libcurl</strong>
-                <span>HTTP networking library</span>
-            </div>
-
-            <div class="tech-item">
-                <strong>Git & GitHub</strong>
-                <span>Version control and source hosting</span>
-            </div>
-
-            <div class="tech-item">
-                <strong>Termux</strong>
-                <span>Development environment</span>
-            </div>
-
-            <div class="tech-item">
-                <strong>Vercel</strong>
-                <span>Dashboard hosting</span>
-            </div>
-
-        </div>
-
-    </section>
-
-    <section class="section" id="about">
-
-        <div class="section-heading">
-            <h2>About REJ ENGINE</h2>
-            <p>Project information and source code.</p>
-        </div>
-
-        <div class="card about">
-
-            <strong>Project:</strong> REJ ENGINE<br>
-            <strong>Category:</strong> C++ Game Engine Development<br>
-            <strong>Language:</strong> C++20<br>
-            <strong>Build System:</strong> CMake<br>
-            <strong>Development Environment:</strong> Termux<br>
-            <strong>Version:</strong> 0.1.0<br>
-            <strong>Source Repository:</strong>
-            <a href="https://github.com/rejoiceadebukola1234-bit/REJ-ENGINE">
-                GitHub Repository
-            </a>
-
-        </div>
-
-    </section>
-
-</main>
-
-<footer>
-    REJ ENGINE © 2026 — Independent Game Engine Development<br>
-    Engineering the foundation, one system at a time.
-</footer>
-
-</body>
-</html>
