@@ -3,6 +3,7 @@
 #include "rej/core/logger.hpp"
 #include "rej/core/thread_manager.hpp"
 #include "rej/core/resource_manager.hpp"
+#include "rej/core/file_system.hpp"
 #include "rej/network/async_api_client.hpp"
 
 #include <chrono>
@@ -13,7 +14,10 @@
 
 int main()
 {
-    // Test Thread Management System
+    // ========================================
+    // 1. THREAD MANAGEMENT SYSTEM
+    // ========================================
+
     rej::Logger::info("Testing Thread Manager...");
 
     rej::ThreadManager thread_manager;
@@ -42,9 +46,15 @@ int main()
 
     thread_manager.wait_all();
 
-    rej::Logger::info("All background tasks completed!");
+    rej::Logger::info(
+        "All background tasks completed!"
+    );
 
-    // Test Resource Manager
+
+    // ========================================
+    // 2. RESOURCE MANAGEMENT SYSTEM
+    // ========================================
+
     rej::Logger::info("Testing Resource Manager...");
 
     rej::ResourceManager resources;
@@ -77,12 +87,70 @@ int main()
         std::to_string(resources.size())
     );
 
-    // Test Asynchronous API Client
+
+    // ========================================
+    // 3. FILE SYSTEM
+    // ========================================
+
+    rej::Logger::info("Testing File System...");
+
+    const std::string test_directory = "rej_test_data";
+
+    const std::string test_path =
+        test_directory + "/test.txt";
+
+    if (rej::FileSystem::create_directories(test_directory))
+    {
+        rej::Logger::info("Test directory created.");
+    }
+
+    if (rej::FileSystem::write_file(
+            test_path,
+            "REJ ENGINE File System Test"))
+    {
+        rej::Logger::info("File written successfully.");
+    }
+
+    std::string file_content;
+
+    if (rej::FileSystem::read_file(test_path, file_content))
+    {
+        rej::Logger::info(
+            "File content: " + file_content
+        );
+    }
+
+    rej::Logger::info(
+        "File size: " +
+        std::to_string(
+            rej::FileSystem::file_size(test_path)
+        )
+    );
+
+    rej::Logger::info(
+        "File exists: " +
+        std::string(
+            rej::FileSystem::exists(test_path) ? "Yes" : "No"
+        )
+    );
+
+    if (rej::FileSystem::remove_file(test_path))
+    {
+        rej::Logger::info("Test file removed.");
+    }
+
+
+    // ========================================
+    // 4. ASYNCHRONOUS API CLIENT
+    // ========================================
+
     try
     {
         rej::AsyncApiClient api;
 
-        rej::Logger::info("Starting asynchronous API requests...");
+        rej::Logger::info(
+            "Starting asynchronous API requests..."
+        );
 
         auto get_future = api.get(
             "https://jsonplaceholder.typicode.com/todos/1"
@@ -95,11 +163,15 @@ int main()
             rej::JsonValue(rej::JsonValue::Object{
                 {
                     "title",
-                    rej::JsonValue(std::string("REJ ENGINE Async Test"))
+                    rej::JsonValue(
+                        std::string("REJ ENGINE Async Test")
+                    )
                 },
                 {
                     "body",
-                    rej::JsonValue(std::string("Testing asynchronous networking."))
+                    rej::JsonValue(
+                        std::string("Testing asynchronous networking.")
+                    )
                 },
                 {
                     "userId",
@@ -113,16 +185,21 @@ int main()
         const auto get_result = get_future.get();
 
         rej::Logger::info("Async GET successful!");
+
         rej::Logger::info(
-            "Title: " + get_result["title"].as_string()
+            "Title: " +
+            get_result["title"].as_string()
         );
 
         const auto post_result = post_future.get();
 
         rej::Logger::info("Async POST successful!");
+
         rej::Logger::info(
             "Created post ID: " +
-            std::to_string(post_result["id"].as_number())
+            std::to_string(
+                post_result["id"].as_number()
+            )
         );
     }
     catch (const std::exception& error)
@@ -132,16 +209,24 @@ int main()
         );
     }
 
-    // Start the Engine
+
+    // ========================================
+    // 5. ENGINE INITIALIZATION AND RUNTIME
+    // ========================================
+
     rej::Application application;
 
     if (!application.initialize())
     {
-        rej::Logger::error("Application initialization failed.");
+        rej::Logger::error(
+            "Application initialization failed."
+        );
+
         return 1;
     }
 
     application.run(100);
+
     application.shutdown();
 
     return 0;
