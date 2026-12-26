@@ -1,5 +1,6 @@
 
 
+
 #pragma once
 
 #include <cstdint>
@@ -10,7 +11,6 @@ class FrameStats
 {
 public:
     void update(double delta_time);
-
     void reset();
 
     double delta_time() const;
@@ -27,11 +27,13 @@ private:
     double fps_ = 0.0;
 
     double total_frame_time_ = 0.0;
-
     double minimum_fps_ = 0.0;
     double maximum_fps_ = 0.0;
 
     std::uint64_t total_frames_ = 0;
 };
+
+}
+
 
 }
