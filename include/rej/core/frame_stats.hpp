@@ -1,6 +1,4 @@
 
-
-
 #pragma once
 
 #include <cstdint>
@@ -32,8 +30,5 @@ private:
 
     std::uint64_t total_frames_ = 0;
 };
-
-}
-
 
 }
