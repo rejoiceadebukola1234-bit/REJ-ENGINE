@@ -1,3 +1,4 @@
+#include "rej/core/resource_manager.hpp"
 #include <chrono>
 #include <thread>
 #include "rej/core/thread_manager.hpp"
