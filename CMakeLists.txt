@@ -13,6 +13,7 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_executable(rej_engine
     src/main.cpp
     src/core/logger.cpp
+    src/core/thread_manager.cpp
     src/core/timer.cpp
     src/core/application.cpp
     src/core/frame_stats.cpp
