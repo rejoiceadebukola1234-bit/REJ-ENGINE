@@ -22,6 +22,7 @@ add_executable(rej_engine
     src/network/http_client.cpp
     src/network/json_value.cpp
     src/network/json_parser.cpp
+    src/network/json_writer.cpp
 )
 
  find_package(PkgConfig REQUIRED)
