@@ -19,6 +19,7 @@ add_executable(rej_engine
     src/core/engine_runtime.cpp
     src/core/config_manager.cpp
     src/core/event_dispatcher.cpp
+    src/network/http_client.cpp
 )
 
 target_include_directories(rej_engine
