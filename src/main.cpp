@@ -4,6 +4,7 @@
 #include "rej/core/thread_manager.hpp"
 #include "rej/core/resource_manager.hpp"
 #include "rej/core/file_system.hpp"
+#include "rej/core/input.hpp"
 #include "rej/network/async_api_client.hpp"
 
 #include <chrono>
@@ -141,7 +142,61 @@ int main()
 
 
     // ========================================
-    // 4. ASYNCHRONOUS API CLIENT
+    // 4. INPUT SYSTEM
+    // ========================================
+
+    rej::Logger::info("Testing Input System...");
+
+    rej::Input input;
+
+    // Simulate pressing A
+    input.set_key_state(rej::KeyCode::A, true);
+
+    if (input.is_key_pressed(rej::KeyCode::A))
+    {
+        rej::Logger::info("A key is pressed.");
+    }
+
+    if (input.is_key_down(rej::KeyCode::A))
+    {
+        rej::Logger::info("A key down detected.");
+    }
+
+    // Advance input state
+    input.update();
+
+    // Simulate releasing A
+    input.set_key_state(rej::KeyCode::A, false);
+
+    if (input.is_key_released(rej::KeyCode::A))
+    {
+        rej::Logger::info("A key released.");
+    }
+
+    // Test mouse button
+    input.set_mouse_button_state(
+        rej::MouseButton::Left,
+        true
+    );
+
+    input.set_mouse_position(150, 250);
+
+    if (input.is_mouse_button_pressed(
+            rej::MouseButton::Left))
+    {
+        rej::Logger::info("Left mouse button pressed.");
+    }
+
+    rej::Logger::info(
+        "Mouse position: " +
+        std::to_string(input.mouse_x()) +
+        ", " +
+        std::to_string(input.mouse_y())
+    );
+
+
+    // ========================================
+    // 5. ASYNCHRONOUS API CLIENT
     // ========================================
 
     try
@@ -211,7 +266,7 @@ int main()
 
 
     // ========================================
-    // 5. ENGINE INITIALIZATION AND RUNTIME
+    // 6. ENGINE INITIALIZATION AND RUNTIME
     // ========================================
 
     rej::Application application;
