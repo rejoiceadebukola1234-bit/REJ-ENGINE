@@ -49,6 +49,9 @@ inline void spawn_coins(rej::Scene& scene, std::size_t cube, DemoState& state,
         coin.material = {{1.0f, 0.85f, 0.10f}};
         coin.on_update = [&state, &player, angle = 0.0f](rej::GameObject& self, float dt) mutable {
             angle += dt * 3.0f;
+            if (state.level >= 3) // the gold starts circling the arena
+                self.position = rej::Quaternion::from_axis_angle({0, 1, 0}, dt * 0.15f)
+                                    .rotate(self.position);
             const float size = 0.25f + 0.04f * std::sin(angle * 2.0f);
             self.scale = {size, size, size};
             self.rotation = rej::Quaternion::from_axis_angle({0, 1, 0}, angle);

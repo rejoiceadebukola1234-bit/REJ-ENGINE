@@ -200,5 +200,15 @@ int main() {
         s.update(9.0f);
         require(s.find("gem") == nullptr, "gem leaves");
     }
+    {
+        rej::Scene s;
+        DemoState d;
+        build_demo_scene(s, 0, d);
+        d.level = 3;
+        rej::GameObject& coin = *s.find("coin");
+        const float x = coin.position.x;
+        s.update(1.0f);
+        require(coin.position.x != x, "gold moves on level 3");
+    }
     return 0;
 }
