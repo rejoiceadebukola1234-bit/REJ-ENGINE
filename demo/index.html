@@ -29,6 +29,7 @@
   <button data-key="ArrowRight" aria-label="Right">&#9654;</button>
 </div>
 <div id="tools">  <button id="difficulty">Normal</button>
+  <button id="view">Reset view</button>
 </div>
 <p id="log"></p>
 <script>
@@ -182,6 +183,9 @@
     byId("difficulty").textContent = ["Easy", "Normal", "Hard"][difficulty];
     try { best = Number(localStorage.getItem("rej-best-d" + difficulty)) || 0; } catch {}
     showTime();
+  });
+  byId("view").addEventListener("click", () => {
+    if (ready && Module._rej_reset_view) Module._rej_reset_view();
   });
   if (navigator.gpu) {
     const script = document.createElement("script");

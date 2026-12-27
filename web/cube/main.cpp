@@ -108,6 +108,11 @@ EMSCRIPTEN_KEEPALIVE int rej_score() { return state.score; }
 EMSCRIPTEN_KEEPALIVE void rej_difficulty(int choice) {
     state.pace = choice == 0 ? 0.7f : choice == 2 ? 1.3f : 1.0f;
 }
+EMSCRIPTEN_KEEPALIVE void rej_reset_view() {
+    camera = rej::OrbitCamera{};
+    camera.zoom(0.6f);
+    camera.orbit(0.0f, 0.3f);
+}
 EMSCRIPTEN_KEEPALIVE void rej_move(float x, float z) {
     input_x = x;
     input_z = z;
