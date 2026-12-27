@@ -268,6 +268,11 @@
     try { localStorage.setItem("rej-wins", String(wins)); } catch {}
     showWins();
   }, 200);
+  try { muted = localStorage.getItem("rej-muted") === "1"; } catch {}
+  byId("sound").textContent = muted ? "Sound off" : "Sound on";
+  byId("sound").addEventListener("click", () => {
+    try { localStorage.setItem("rej-muted", muted ? "1" : "0"); } catch {}
+  });
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
