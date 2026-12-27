@@ -273,6 +273,16 @@
   byId("sound").addEventListener("click", () => {
     try { localStorage.setItem("rej-muted", muted ? "1" : "0"); } catch {}
   });
+  byId("difficulty").addEventListener("click", () => {
+    try { localStorage.setItem("rej-difficulty", String(difficulty)); } catch {}
+  });
+  const restore = setInterval(() => {
+    if (!ready || !Module._rej_difficulty) return;
+    clearInterval(restore);
+    let saved = 1;
+    try { saved = Number(localStorage.getItem("rej-difficulty") ?? 1); } catch {}
+    for (let i = 0; i < 3 && difficulty !== saved; ++i) byId("difficulty").click();
+  }, 100);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
