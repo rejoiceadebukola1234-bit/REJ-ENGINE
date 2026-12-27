@@ -269,6 +269,28 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     spawn_shield(scene, cube, state, player);
     spawn_magnet(scene, cube, state, player);
 
+    // A purple gem worth 500 points shows up now and then, but not for long.
+    scene.create("gems").on_update = [&scene, &state, &player, cube,
+                                      wait = 12.0f](rej::GameObject&, float dt) mutable {
+        wait -= dt;
+        if (wait > 0.0f || scene.find("gem")) return;
+        wait = 20.0f;
+        rej::GameObject& gem = scene.create("gem");
+        gem.mesh = cube;
+        gem.position = {0, -1.5f, 2.6f};
+        gem.scale = {0.3f, 0.3f, 0.3f};
+        gem.material = {{0.65f, 0.15f, 0.95f}};
+        gem.on_update = [&state, &player, left = 8.0f](rej::GameObject& self, float step) mutable {
+            left -= step;
+            if (length(player.position - self.position) < 0.7f) {
+                state.points += 500;
+                self.destroy();
+            } else if (left <= 0.0f) {
+                self.destroy();
+            }
+        };
+    };
+
     // Collisions and rules.
     scene.create("rules").on_update = [&scene, &state, &player, &chaser,
                                        cube](rej::GameObject&, float) {

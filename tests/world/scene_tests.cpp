@@ -191,5 +191,14 @@ int main() {
         s.update(0.0f);
         require(d.points == 500, "level bonus");
     }
+    {
+        rej::Scene s;
+        DemoState d;
+        build_demo_scene(s, 0, d);
+        s.update(12.0f);
+        require(s.find("gem") != nullptr, "gem appears");
+        s.update(9.0f);
+        require(s.find("gem") == nullptr, "gem leaves");
+    }
     return 0;
 }
