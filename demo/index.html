@@ -27,6 +27,9 @@
   #pad [data-key="ArrowDown"] { grid-column: 2; grid-row: 2; }
   #pad [data-key="ArrowRight"] { grid-column: 3; grid-row: 2; }
   #pad #jump { grid-column: 5; grid-row: 1 / span 2; height: auto; border-radius: 50%; font-size: 18px !important; }
+  #banner { position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.8); padding: 16px 24px; border-radius: 12px; font-size: 22px; white-space: nowrap; }
+  #banner[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -36,7 +39,7 @@
 <div id="power"></div>
 <div id="warning"></div>
 <div id="wins"></div>
-<div id="stage"><canvas id="canvas"></canvas></div>
+<div id="stage"><canvas id="canvas"></canvas><div id="banner" hidden></div></div>
 <div id="pad">
   <span></span><button data-key="ArrowUp" aria-label="Forward">&#9650;</button>
   <button id="jump" style="font-size:14px">JUMP</button>
@@ -284,6 +287,14 @@
     for (let i = 0; i < 3 && difficulty !== saved; ++i) byId("difficulty").click();
   }, 100);
   addEventListener("keydown", (e) => { if (e.code === "KeyR" && !e.repeat) location.reload(); });
+  setInterval(() => {
+    const text = status === 1 ? "You win!" : status === 2 ? "Game over" : paused ? "Paused" : "";
+    byId("banner").hidden = !text;
+    if (byId("banner").dataset.text !== text) {
+      byId("banner").dataset.text = text;
+      byId("banner").textContent = text;
+    }
+  }, 100);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
