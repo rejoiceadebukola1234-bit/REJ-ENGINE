@@ -23,6 +23,7 @@ struct DemoState {
     int level = 1;
     int lives = kStartLives;
     float boost = 0.0f; // seconds of extra speed left
+    
     Status status = Status::Playing;
     float chaser_wait = 3.0f; // head start left for the player
 };
@@ -81,6 +82,22 @@ inline void spawn_heart(rej::Scene& scene, std::size_t cube, DemoState& state,
     heart.on_update = [&state, &player](rej::GameObject& self, float) {
         if (length(player.position - self.position) < 0.7f) {
             state.lives = std::min(state.lives + 1, kMaxLives);
+            self.destroy();
+        }
+    };
+}
+
+inline void spawn_freeze(rej::Scene& scene, std::size_t cube, DemoState& state,
+                    const rej::GameObject& player) {
+    if (scene.find("freeze")) return;
+    rej::GameObject& item = scene.create("freeze");
+    item.mesh = cube;
+    item.position = {4, -1.5f, 0};
+    item.scale = {0.3f, 0.3f, 0.3f};
+    item.material = {{0.75f, 0.85f, 1.0f}};
+    item.on_update = [&state, &player](rej::GameObject& self, float) {
+        if (length(player.position - self.position) < 0.7f) {
+            state.chaser_wait = 4.0f;
             self.destroy();
         }
     };
@@ -197,6 +214,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     spawn_coins(scene, cube, state, player);
     spawn_boost(scene, cube, state, player);
     spawn_heart(scene, cube, state, player);
+    spawn_freeze(scene, cube, state, player);
 
     // Collisions and rules.
     scene.create("rules").on_update = [&scene, &state, &player, &chaser,
@@ -220,6 +238,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         spawn_coins(scene, cube, state, player);
         spawn_boost(scene, cube, state, player);
         spawn_heart(scene, cube, state, player);
+        spawn_freeze(scene, cube, state, player);
         if (state.level == kLevelCount) // a slower second chaser joins
             add_shadow(scene, cube,
                        add_chaser(scene, cube, state, player, "chaser2", {-4.2f, -1.5f, 0}, 0.6f));
