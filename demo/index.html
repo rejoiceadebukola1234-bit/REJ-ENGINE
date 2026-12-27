@@ -51,6 +51,7 @@
 
 <details id="menu"><summary>Menu and help</summary>
 <div id="tools">  <button id="difficulty">Normal</button>
+  <button id="music">Music off</button>
   <button id="view">Reset view</button>
   <button id="in">Zoom in</button> <button id="out">Zoom out</button>
   <button id="full">Full screen</button>
@@ -317,6 +318,22 @@
     }
     if (record) byId("points").textContent = "Points: " + now + " | Record: " + record;
   }, 100);
+  let music = false, note = 0;
+  byId("music").addEventListener("click", () => {
+    music = !music;
+    byId("music").textContent = music ? "Music on" : "Music off";
+  });
+  setInterval(() => {
+    if (!music || muted || paused || status !== 0 || !audio || document.hidden) return;
+    const f = [262, 330, 392, 330, 294, 349, 440, 349][note++ % 8];
+    const tone = audio.createOscillator(), volume = audio.createGain(), now = audio.currentTime;
+    tone.frequency.value = f;
+    volume.gain.setValueAtTime(0.04, now);
+    volume.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+    tone.connect(volume).connect(audio.destination);
+    tone.start(now);
+    tone.stop(now + 0.3);
+  }, 320);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
