@@ -8,7 +8,7 @@
 #include <string>
 
 constexpr int kCoinCount = 5;
-constexpr int kLevelCount = 3;
+constexpr int kLevelCount = 5;
 constexpr int kStartLives = 3;
 constexpr int kMaxLives = 5;
 
@@ -169,9 +169,10 @@ inline rej::GameObject& add_chaser(rej::Scene& scene, std::size_t cube, DemoStat
             return;
         }
         const float speed = (1.2f + 0.5f * static_cast<float>(state.level)) * pace * state.pace;
+        const float capped = std::min(speed, 3.6f); // always slower than the player
         rej::Vector3 toward = player.position - self.position;
         toward.y = 0;
-        self.position = self.position + normalize(toward) * std::min(speed * dt, length(toward));
+        self.position = self.position + normalize(toward) * std::min(capped * dt, length(toward));
         rej::push_out(self.position, 0.48f, {0, 0, 0}, 1.25f); // go around the centre cube
         if (length(player.position - self.position) < 0.75f) {
             player.position = kPlayerStart;
@@ -310,7 +311,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         spawn_magnet(scene, cube, state, player);
         spawn_shield(scene, cube, state, player);
         spawn_freeze(scene, cube, state, player);
-        if (state.level == kLevelCount) // a slower second chaser joins
+        if (state.level == 3) // a slower second chaser joins
             add_shadow(scene, cube,
                        add_chaser(scene, cube, state, player, "chaser2", {-4.2f, -1.5f, 0}, 0.6f));
     };

@@ -58,7 +58,7 @@
 <p>Drag to orbit. Pinch or scroll to zoom. Move with the arrows or WASD. Jump with JUMP or Space.</p>
 <p style="font-size:13px">Gold: collect · Light blue: speed · Pink: life · White-blue: freeze · Dark blue: shield · Silver: magnet</p>
 <details style="margin: 0 16px 8px"><summary>How to play</summary>
-<p>Collect 5 gold cubes on each of 3 levels. Avoid the red cubes. Press JUMP twice to reach higher.</p></details>
+<p>Collect 5 gold cubes on each of 5 levels. Avoid the red cubes. Press JUMP twice to reach higher.</p></details>
 </details>
 <p id="log"></p>
 <script>
@@ -195,7 +195,7 @@
     ({ score, lives, level, status } = next);
     if (started)
       byId("score").textContent = status === 1 ? "You win! " + "\u2605".repeat(Math.min(lives, 3)) : status === 2 ? "Game over" :
-        "Level " + level + "/3 | Gold " + score + "/5 | Lives " + lives;
+        "Level " + level + "/5 | Gold " + score + "/5 | Lives " + lives;
     showTime();
     if (status !== 0) byId("again").hidden = false;
     if (status === 1 && (!best || seconds < best)) {
