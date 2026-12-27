@@ -1,6 +1,6 @@
 #include "rej/graphics/camera.hpp"
 #include "rej/graphics/renderer.hpp"
-#include "rej/math/quaternion.hpp"
+#include "demo_scene.hpp"
 
 #include <emscripten/emscripten.h>
 #include <emscripten/html5.h>
@@ -18,7 +18,8 @@ wgpu::Adapter adapter;
 wgpu::Device device;
 std::unique_ptr<rej::Renderer> renderer;
 rej::OrbitCamera camera;
-rej::Renderer::MeshId cube = 0;
+rej::Scene scene;
+double last_time = 0;
 
 // Match the drawing buffer to the canvas size on screen.
 void fit_canvas() {
@@ -35,27 +36,10 @@ void frame() {
     fit_canvas();
     if (!renderer->begin(camera.projection(renderer->aspect()) * camera.view())) return;
 
-    using rej::Matrix4;
-    const float t = static_cast<float>(emscripten_get_now() / 1000.0);
-    const rej::Quaternion spin =
-        rej::Quaternion::from_axis_angle({0, 1, 0}, t) *
-        rej::Quaternion::from_axis_angle({1, 0, 0}, t * 0.6f);
-
-    // Floor, spinning centre cube, and four smaller cubes circling it.
-    renderer->draw(cube, Matrix4::translation({0, -2, 0}) * Matrix4::scale({5, 0.1f, 5}),
-                   {{0.30f, 0.32f, 0.36f}});
-    renderer->draw(cube, spin.to_matrix(), {{0.15f, 0.55f, 1.00f}});
-
-    const rej::Vector3 colors[] = {
-        {0.90f, 0.30f, 0.25f}, {0.95f, 0.65f, 0.20f}, {0.25f, 0.75f, 0.40f}, {0.70f, 0.40f, 0.90f}};
-    for (int i = 0; i < 4; ++i) {
-        const rej::Quaternion turn =
-            rej::Quaternion::from_axis_angle({0, 1, 0}, t * 0.5f + i * 1.5707963f);
-        renderer->draw(cube,
-                       Matrix4::translation(turn.rotate({3.2f, -1.4f, 0})) * turn.to_matrix() *
-                           Matrix4::scale({0.5f, 0.5f, 0.5f}),
-                       {colors[i]});
-    }
+    const double now = emscripten_get_now() / 1000.0;
+    scene.update(static_cast<float>(now - last_time));
+    last_time = now;
+    scene.render(*renderer);
     renderer->end();
 }
 
@@ -70,7 +54,8 @@ void start() {
     surface.GetCapabilities(adapter, &capabilities);
 
     renderer = std::make_unique<rej::Renderer>(device, surface, capabilities.formats[0]);
-    cube = renderer->add_mesh(rej::make_cube());
+    build_demo_scene(scene, renderer->add_mesh(rej::make_cube()));
+    last_time = emscripten_get_now() / 1000.0;
     emscripten_set_main_loop(frame, 0, false);
 }
 

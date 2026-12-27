@@ -1,104 +1,44 @@
-REJ-ENGINE/
-│
-├── .github/
-│   ├── workflows/
-│   │   └── build.yml
-│   ├── ISSUE_TEMPLATE/
-│   └── PULL_REQUEST_TEMPLATE.md
-│
-├── include/
-│   └── rej/
-│       ├── core/
-│       │   ├── engine.hpp
-│       │   ├── application.hpp
-│       │   ├── logger.hpp
-│       │   ├── timer.hpp
-│       │   └── config.hpp
-│       ├── math/
-│       │   ├── vector2.hpp
-│       │   ├── vector3.hpp
-│       │   ├── vector4.hpp
-│       │   └── matrix4.hpp
-│       ├── memory/
-│       │   ├── allocator.hpp
-│       │   └── memory_manager.hpp
-│       ├── graphics/
-│       │   ├── renderer.hpp
-│       │   ├── camera.hpp
-│       │   ├── mesh.hpp
-│       │   └── material.hpp
-│       ├── physics/
-│       │   ├── physics_world.hpp
-│       │   ├── rigidbody.hpp
-│       │   └── collision.hpp
-│       ├── audio/
-│       │   └── audio_engine.hpp
-│       ├── ecs/
-│       │   ├── entity.hpp
-│       │   ├── component.hpp
-│       │   └── system.hpp
-│       ├── ai/
-│       │   ├── agent.hpp
-│       │   └── behavior.hpp
-│       └── world/
-│           ├── scene.hpp
-│           ├── game_object.hpp
-│           └── world.hpp
-│
-├── src/
-│   ├── main.cpp
-│   ├── core/
-│   ├── math/
-│   ├── memory/
-│   ├── graphics/
-│   ├── physics/
-│   ├── audio/
-│   ├── ecs/
-│   ├── ai/
-│   └── world/
-│
-├── tests/
-│   ├── CMakeLists.txt
-│   ├── core/
-│   ├── math/
-│   ├── memory/
-│   ├── graphics/
-│   └── physics/
-│
-├── examples/
-│   ├── hello_engine/
-│   ├── math_demo/
-│   └── graphics_demo/
-│
-├── assets/
-│   ├── models/
-│   ├── textures/
-│   ├── audio/
-│   └── shaders/
-│
-├── tools/
-│   ├── asset_pipeline/
-│   └── build_tools/
-│
-├── docs/
-│   ├── architecture/
-│   ├── getting_started/
-│   ├── api/
-│   └── development/
-│
-├── scripts/
-├── web/
-│   ├── public/
-│   ├── src/
-│   ├── package.json
-│   └── index.html
-│
-├── CMakeLists.txt
-├── CMakePresets.json
-├── README.md
-├── LICENSE
-├── CONTRIBUTING.md
-├── CHANGELOG.md
-├── SECURITY.md
-├── .gitignore
-└── .editorconfig
+# REJ ENGINE
+
+An experimental C++20 game engine with a WebGPU renderer that runs in the browser.
+
+**Live demo:** https://rej-engine.vercel.app/demo/ (needs a browser with WebGPU)
+
+## What works
+
+- Core: logging, timing, events, input state, files, resources, jobs and threads
+- Math: vectors, matrices and quaternions
+- Memory: allocators
+- Networking: HTTP and JSON
+- Graphics: WebGPU renderer, meshes, materials and an orbit camera
+- World: scenes and game objects
+
+Planned: physics, audio, asset loading, AI and ECS.
+
+## Build and test
+
+You need CMake 3.20+, a C++20 compiler, pkg-config and libcurl.
+
+```sh
+cmake -S . -B build
+cmake --build build -j
+ctest --test-dir build --output-on-failure
+./build/rej_engine
+./build/systems_demo   # needs internet access
+```
+
+The web demo is built by GitHub Actions (`.github/workflows/web.yml`).
+
+## Using scenes
+
+```cpp
+rej::Scene scene;
+rej::GameObject& box = scene.create("box");
+box.position = {0, 1, 0};
+box.on_update = [](rej::GameObject& self, float dt) { self.position.x += dt; };
+scene.update(0.016f);
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

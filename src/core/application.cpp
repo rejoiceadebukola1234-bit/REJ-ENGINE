@@ -80,10 +80,16 @@ void Application::run(std::uint32_t frame_limit)
 
     const EngineConfig& config = config_manager_.get_config();
 
+    // Each frame has a fixed deadline, so time spent working is not
+    // added on top of the wait and rounding does not build up.
     const auto target_frame_time =
-        std::chrono::duration<double>(
-            1.0 / static_cast<double>(config.target_fps)
-        );
+        config.target_fps > 0
+            ? std::chrono::duration_cast<Clock::duration>(
+                  std::chrono::duration<double>(
+                      1.0 / static_cast<double>(config.target_fps)))
+            : Clock::duration::zero();
+
+    auto next_frame = previous_frame;
 
     while (running_ &&
            (frame_limit == 0 || frame_count < frame_limit))
@@ -91,15 +97,6 @@ void Application::run(std::uint32_t frame_limit)
         Event frame_started;
         frame_started.type = EventType::FrameStarted;
         event_dispatcher_.dispatch(frame_started);
-
-        auto current_frame = Clock::now();
-
-        std::chrono::duration<double> elapsed =
-            current_frame - previous_frame;
-
-        previous_frame = current_frame;
-
-        frame_stats_.update(elapsed.count());
 
         ++frame_count;
 
@@ -109,12 +106,23 @@ void Application::run(std::uint32_t frame_limit)
 
         if (config.target_fps > 0)
         {
-            std::this_thread::sleep_for(
-                std::chrono::duration_cast<std::chrono::milliseconds>(
-                    target_frame_time
-                )
-            );
+            next_frame += target_frame_time;
+
+            // After a long stall, start again instead of rushing to catch up.
+            if (next_frame < Clock::now())
+                next_frame = Clock::now();
+
+            std::this_thread::sleep_until(next_frame);
         }
+
+        const auto current_frame = Clock::now();
+
+        const std::chrono::duration<double> elapsed =
+            current_frame - previous_frame;
+
+        previous_frame = current_frame;
+
+        frame_stats_.update(elapsed.count());
     }
 
     running_ = false;
