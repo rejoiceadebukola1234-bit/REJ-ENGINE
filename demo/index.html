@@ -283,6 +283,7 @@
     try { saved = Number(localStorage.getItem("rej-difficulty") ?? 1); } catch {}
     for (let i = 0; i < 3 && difficulty !== saved; ++i) byId("difficulty").click();
   }, 100);
+  addEventListener("keydown", (e) => { if (e.code === "KeyR" && !e.repeat) location.reload(); });
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
