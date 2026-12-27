@@ -171,7 +171,7 @@
     else if (next.score > score) beep(900, 1400, 0.12);
     ({ score, lives, level, status } = next);
     if (started)
-      byId("score").textContent = status === 1 ? "You win!" : status === 2 ? "Game over" :
+      byId("score").textContent = status === 1 ? "You win! " + "\u2605".repeat(Math.min(lives, 3)) : status === 2 ? "Game over" :
         "Level " + level + "/3 | Gold " + score + "/5 | Lives " + lives;
     showTime();
     if (status !== 0) byId("again").hidden = false;
