@@ -1,6 +1,7 @@
 #include "../../web/cube/demo_scene.hpp"
 #include "check.hpp"
 
+#include <cmath>
 #include <cstdio>
 #include <cstdlib>
 
@@ -41,6 +42,11 @@ int main() {
     demo.update(1.0f);
     require(demo.find("moon0")->position.x < x, "moon moved");
     rej::GameObject& player = *demo.find("player");
+    player.position = {0, -1.5f, 0};
+    demo.update(0.0f);
+    require(std::fabs(rej::length({player.position.x, 0, player.position.z}) - 1.73f) < 0.01f,
+            "player pushed out of the centre cube");
+    player.position = {0, -1.5f, 4};
     move = {1, 0, 0};
     demo.update(0.5f);
     require(player.position.x > 1.9f, "player moved");

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "rej/physics/collision.hpp"
 #include "rej/world/scene.hpp"
 
 #include <algorithm>
@@ -51,4 +52,12 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, const rej::Vec
         };
         moon.on_update(moon, 0.0f); // place it before the first frame
     }
+
+    // Created last, so it runs after everything has moved.
+    scene.create("collisions").on_update = [&scene, &player](rej::GameObject&, float) {
+        rej::push_out(player.position, 0.48f, scene.find("centre")->position, 1.25f);
+        for (int i = 0; i < 4; ++i)
+            rej::push_out(player.position, 0.48f,
+                          scene.find("moon" + std::to_string(i))->position, 0.6f);
+    };
 }
