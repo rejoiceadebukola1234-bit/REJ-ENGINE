@@ -267,6 +267,11 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     // Collisions and rules.
     scene.create("rules").on_update = [&scene, &state, &player, &chaser,
                                        cube](rej::GameObject&, float) {
+        // The player's colour shows which power-up is active.
+        player.material.color = state.shield          ? rej::Vector3{0.20f, 0.35f, 0.90f}
+                                : state.boost > 0.0f  ? rej::Vector3{0.10f, 0.95f, 0.95f}
+                                : state.magnet > 0.0f ? rej::Vector3{0.75f, 0.75f, 0.80f}
+                                                      : rej::Vector3{0.95f, 0.95f, 0.95f};
         rej::push_out(player.position, 0.48f, {0, 0, 0}, 1.25f);
         if (player.position.y <= -0.5f) // higher than this clears the small cubes
             for (int i = 0; i < 4; ++i)

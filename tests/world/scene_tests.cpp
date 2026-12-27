@@ -146,5 +146,13 @@ int main() {
         s.update(0.0f);
         require(s.find("floor")->material.color.y > 0.33f, "level 2 floor");
     }
+    {
+        rej::Scene s;
+        DemoState d;
+        build_demo_scene(s, 0, d);
+        d.shield = true;
+        s.update(0.0f);
+        require(s.find("player")->material.color.x < 0.5f, "shield colour");
+    }
     return 0;
 }
