@@ -2,6 +2,7 @@ find_package(Threads REQUIRED)
 
 foreach(name
         core/job_system_tests
+        graphics/camera_tests
         math/math_tests
         memory/allocator_tests
         memory/pool_allocator_tests)

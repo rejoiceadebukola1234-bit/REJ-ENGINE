@@ -6,17 +6,50 @@
 <title>REJ ENGINE | Cube</title>
 <style>
   body { margin: 0; background: #050505; color: #eee; font-family: Arial, sans-serif; text-align: center; }
-  canvas { width: 100%; max-width: 960px; aspect-ratio: 4 / 3; }
+  canvas { display: block; width: 100%; height: 70vh; touch-action: none; cursor: grab; }
   #log { color: #ff8080; padding: 0 16px; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <h1>REJ ENGINE</h1>
 <canvas id="canvas"></canvas>
+<p>Drag to orbit. Pinch or scroll to zoom.</p>
 <p id="log"></p>
 <script>
   const log = (text) => { document.getElementById("log").textContent += text + "\n"; };
   var Module = { printErr: (text) => { console.error(text); log(text); } };
+  // Drag orbits, two fingers or the wheel zoom.
+  let ready = false;
+  Module.onRuntimeInitialized = () => { ready = true; };
+  const canvas = document.getElementById("canvas");
+  const pointers = new Map();
+  const spread = () => {
+    const [a, b] = [...pointers.values()];
+    return Math.hypot(a.x - b.x, a.y - b.y);
+  };
+  canvas.addEventListener("pointerdown", (e) => {
+    canvas.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    const last = pointers.get(e.pointerId);
+    if (!last) return;
+    const before = pointers.size === 2 ? spread() : 0;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (!ready) return;
+    if (pointers.size === 1) {
+      Module._rej_orbit((last.x - e.clientX) * 0.008, (e.clientY - last.y) * 0.008);
+    } else if (pointers.size === 2 && before > 0) {
+      Module._rej_zoom(spread() / before);
+    }
+  });
+  for (const type of ["pointerup", "pointercancel", "lostpointercapture"])
+    canvas.addEventListener(type, (e) => pointers.delete(e.pointerId));
+  canvas.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    if (ready) Module._rej_zoom(Math.exp(-e.deltaY * 0.001));
+  }, { passive: false });
+
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
