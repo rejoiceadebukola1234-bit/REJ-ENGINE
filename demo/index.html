@@ -152,7 +152,10 @@
       score: Module._rej_score(), lives: Module._rej_lives(),
       level: Module._rej_level(), status: Module._rej_status()
     };
-    if (next.lives < lives) beep(300, 60, 0.4);
+    if (next.lives < lives) {
+      beep(300, 60, 0.4);
+      if (navigator.vibrate) navigator.vibrate(200);
+    }
     else if (next.level > level || (next.status === 1 && status !== 1)) beep(500, 1500, 0.5);
     else if (next.score > score) beep(900, 1400, 0.12);
     ({ score, lives, level, status } = next);
