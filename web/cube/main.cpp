@@ -105,6 +105,9 @@ EMSCRIPTEN_KEEPALIVE int rej_level() { return state.level; }
 EMSCRIPTEN_KEEPALIVE int rej_lives() { return state.lives; }
 EMSCRIPTEN_KEEPALIVE int rej_status() { return static_cast<int>(state.status); }
 EMSCRIPTEN_KEEPALIVE int rej_score() { return state.score; }
+EMSCRIPTEN_KEEPALIVE void rej_difficulty(int choice) {
+    state.pace = choice == 0 ? 0.7f : choice == 2 ? 1.3f : 1.0f;
+}
 EMSCRIPTEN_KEEPALIVE void rej_move(float x, float z) {
     input_x = x;
     input_z = z;

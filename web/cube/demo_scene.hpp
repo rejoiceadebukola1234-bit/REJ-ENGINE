@@ -26,6 +26,7 @@ struct DemoState {
     
     bool shield = false; // blocks one catch
     float magnet = 0.0f; // seconds of pulling gold left
+    float pace = 1.0f; // chaser speed, set by the difficulty
     Status status = Status::Playing;
     float chaser_wait = 3.0f; // head start left for the player
 };
@@ -167,7 +168,7 @@ inline rej::GameObject& add_chaser(rej::Scene& scene, std::size_t cube, DemoStat
             if (leader) state.chaser_wait -= dt;
             return;
         }
-        const float speed = (1.2f + 0.5f * static_cast<float>(state.level)) * pace;
+        const float speed = (1.2f + 0.5f * static_cast<float>(state.level)) * pace * state.pace;
         rej::Vector3 toward = player.position - self.position;
         toward.y = 0;
         self.position = self.position + normalize(toward) * std::min(speed * dt, length(toward));
