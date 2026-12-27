@@ -174,6 +174,8 @@ inline rej::GameObject& add_chaser(rej::Scene& scene, std::size_t cube, DemoStat
         const float capped = std::min(speed, 3.6f); // always slower than the player
         rej::Vector3 toward = player.position - self.position;
         toward.y = 0;
+        self.material.color = length(toward) < 2.0f ? rej::Vector3{1.0f, 0.05f, 0.05f}
+                                                    : rej::Vector3{0.60f, 0.02f, 0.02f};
         self.position = self.position + normalize(toward) * std::min(capped * dt, length(toward));
         rej::push_out(self.position, 0.48f, {0, 0, 0}, 1.25f); // go around the centre cube
         if (length(player.position - self.position) < 0.75f) {
