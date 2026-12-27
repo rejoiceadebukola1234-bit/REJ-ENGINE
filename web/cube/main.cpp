@@ -117,6 +117,7 @@ EMSCRIPTEN_KEEPALIVE float rej_boost() { return state.boost; }
 EMSCRIPTEN_KEEPALIVE float rej_magnet() { return state.magnet; }
 EMSCRIPTEN_KEEPALIVE int rej_shield() { return state.shield; }
 EMSCRIPTEN_KEEPALIVE float rej_wait() { return state.chaser_wait; }
+EMSCRIPTEN_KEEPALIVE int rej_points() { return state.points; }
 EMSCRIPTEN_KEEPALIVE void rej_move(float x, float z) {
     input_x = x;
     input_z = z;

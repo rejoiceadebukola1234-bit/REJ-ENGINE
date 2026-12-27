@@ -175,5 +175,13 @@ int main() {
         s.update(0.0f);
         require(s.find("floor")->material.color.x < 0.21f, "level 5 floor");
     }
+    {
+        rej::Scene s;
+        DemoState d;
+        build_demo_scene(s, 0, d);
+        s.find("player")->position = {-4, -1.5f, 4};
+        s.update(0.0f);
+        require(d.points == 100, "gold gives points");
+    }
     return 0;
 }

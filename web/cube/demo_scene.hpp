@@ -27,6 +27,7 @@ struct DemoState {
     bool shield = false; // blocks one catch
     float magnet = 0.0f; // seconds of pulling gold left
     float pace = 1.0f; // chaser speed, set by the difficulty
+    int points = 0;
     Status status = Status::Playing;
     float chaser_wait = 3.0f; // head start left for the player
 };
@@ -53,6 +54,7 @@ inline void spawn_coins(rej::Scene& scene, std::size_t cube, DemoState& state,
                 self.position = self.position + normalize(pull) * std::min(3.0f * dt, length(pull));
             if (length(player.position - self.position) < 0.7f) {
                 ++state.score;
+                state.points += 100;
                 self.destroy();
             }
         };

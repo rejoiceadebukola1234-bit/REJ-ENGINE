@@ -36,6 +36,7 @@
 <h1>REJ ENGINE</h1>
 <p id="score">Collect the gold cubes. Avoid the red one.</p>
 <p><span id="time">0.0 s</span> <button id="pause">Pause</button> <button id="sound">Sound on</button> <button id="again">Restart</button></p>
+<div id="points"></div>
 <div id="power"></div>
 <div id="warning"></div>
 <div id="wins"></div>
@@ -302,6 +303,9 @@
   setInterval(() => {
     if (status !== 0 && !byId("banner").contains(replay)) byId("banner").appendChild(replay);
   }, 150);
+  setInterval(() => {
+    if (ready && Module._rej_points) byId("points").textContent = "Points: " + Module._rej_points();
+  }, 100);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
