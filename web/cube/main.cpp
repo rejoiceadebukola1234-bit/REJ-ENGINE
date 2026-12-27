@@ -113,6 +113,9 @@ EMSCRIPTEN_KEEPALIVE void rej_reset_view() {
     camera.zoom(0.6f);
     camera.orbit(0.0f, 0.3f);
 }
+EMSCRIPTEN_KEEPALIVE float rej_boost() { return state.boost; }
+EMSCRIPTEN_KEEPALIVE float rej_magnet() { return state.magnet; }
+EMSCRIPTEN_KEEPALIVE int rej_shield() { return state.shield; }
 EMSCRIPTEN_KEEPALIVE void rej_move(float x, float z) {
     input_x = x;
     input_z = z;

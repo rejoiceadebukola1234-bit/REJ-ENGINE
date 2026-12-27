@@ -19,6 +19,7 @@
 <h1>REJ ENGINE</h1>
 <p id="score">Collect the gold cubes. Avoid the red one.</p>
 <p><span id="time">0.0 s</span> <button id="pause">Pause</button> <button id="sound">Sound on</button> <button id="again" hidden>Play again</button></p>
+<div id="power"></div>
 <canvas id="canvas"></canvas>
 <p>Drag to orbit. Pinch or scroll to zoom. Move with the arrows or WASD. Jump with JUMP or Space.</p>
 <p style="font-size:13px">Gold: collect · Light blue: speed · Pink: life · White-blue: freeze · Dark blue: shield · Silver: magnet</p>
@@ -211,6 +212,14 @@
     if (down && !pressed) { begin(); Module._rej_jump(); }
     pressed = down;
   }, 30);
+  setInterval(() => {
+    if (!ready || !Module._rej_boost) return;
+    const active = [];
+    if (Module._rej_boost() > 0) active.push("Speed " + Math.ceil(Module._rej_boost()) + "s");
+    if (Module._rej_magnet() > 0) active.push("Magnet " + Math.ceil(Module._rej_magnet()) + "s");
+    if (Module._rej_shield()) active.push("Shield on");
+    byId("power").textContent = active.join(" | ");
+  }, 200);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
