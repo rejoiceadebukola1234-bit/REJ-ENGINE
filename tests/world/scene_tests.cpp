@@ -37,7 +37,7 @@ int main() {
     build_demo_scene(demo, 0, state);
     FakeRenderer renderer;
     demo.render(renderer);
-    require(renderer.draws == 19, "nineteen cubes drawn");
+    require(renderer.draws == 20, "twenty cubes drawn");
     const float x = demo.find("moon0")->position.x;
     demo.update(1.0f);
     require(demo.find("moon0")->position.x < x, "moon moved");
@@ -129,6 +129,14 @@ int main() {
         s.find("player")->position = {2.5f, -1.5f, -2.5f};
         s.update(0.0f);
         require(d.shield, "shield collected");
+    }
+    {
+        rej::Scene s;
+        DemoState d;
+        build_demo_scene(s, 0, d);
+        s.find("player")->position = {-2.5f, -1.5f, -2.5f};
+        s.update(0.0f);
+        require(d.magnet > 0.0f, "magnet collected");
     }
     return 0;
 }

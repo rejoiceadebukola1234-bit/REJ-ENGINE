@@ -25,6 +25,7 @@ struct DemoState {
     float boost = 0.0f; // seconds of extra speed left
     
     bool shield = false; // blocks one catch
+    float magnet = 0.0f; // seconds of pulling gold left
     Status status = Status::Playing;
     float chaser_wait = 3.0f; // head start left for the player
 };
@@ -46,6 +47,9 @@ inline void spawn_coins(rej::Scene& scene, std::size_t cube, DemoState& state,
         coin.on_update = [&state, &player, angle = 0.0f](rej::GameObject& self, float dt) mutable {
             angle += dt * 3.0f;
             self.rotation = rej::Quaternion::from_axis_angle({0, 1, 0}, angle);
+            const rej::Vector3 pull = player.position - self.position;
+            if (state.magnet > 0.0f)
+                self.position = self.position + normalize(pull) * std::min(3.0f * dt, length(pull));
             if (length(player.position - self.position) < 0.7f) {
                 ++state.score;
                 self.destroy();
@@ -115,6 +119,22 @@ inline void spawn_shield(rej::Scene& scene, std::size_t cube, DemoState& state,
     item.on_update = [&state, &player](rej::GameObject& self, float) {
         if (length(player.position - self.position) < 0.7f) {
             state.shield = true;
+            self.destroy();
+        }
+    };
+}
+
+inline void spawn_magnet(rej::Scene& scene, std::size_t cube, DemoState& state,
+                    const rej::GameObject& player) {
+    if (scene.find("magnet")) return;
+    rej::GameObject& item = scene.create("magnet");
+    item.mesh = cube;
+    item.position = {-2.5f, -1.5f, -2.5f};
+    item.scale = {0.3f, 0.3f, 0.3f};
+    item.material = {{0.75f, 0.75f, 0.80f}};
+    item.on_update = [&state, &player](rej::GameObject& self, float) {
+        if (length(player.position - self.position) < 0.7f) {
+            state.magnet = 6.0f;
             self.destroy();
         }
     };
@@ -190,6 +210,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
             length(state.move) > 1.0f ? normalize(state.move) : state.move;
         self.position = self.position + direction * ((state.boost > 0.0f ? 6.5f : 4.0f) * dt);
         state.boost = std::max(state.boost - dt, 0.0f);
+        state.magnet = std::max(state.magnet - dt, 0.0f);
         // Stay on the floor, which reaches 5 units each way.
         self.position.x = std::clamp(self.position.x, -4.6f, 4.6f);
         self.position.z = std::clamp(self.position.z, -4.6f, 4.6f);
@@ -236,6 +257,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     spawn_heart(scene, cube, state, player);
     spawn_freeze(scene, cube, state, player);
     spawn_shield(scene, cube, state, player);
+    spawn_magnet(scene, cube, state, player);
 
     // Collisions and rules.
     scene.create("rules").on_update = [&scene, &state, &player, &chaser,
@@ -259,6 +281,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         spawn_coins(scene, cube, state, player);
         spawn_boost(scene, cube, state, player);
         spawn_heart(scene, cube, state, player);
+        spawn_magnet(scene, cube, state, player);
         spawn_shield(scene, cube, state, player);
         spawn_freeze(scene, cube, state, player);
         if (state.level == kLevelCount) // a slower second chaser joins
