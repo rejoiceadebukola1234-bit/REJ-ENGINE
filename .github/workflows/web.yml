@@ -5,6 +5,7 @@ on:
     paths:
       - "web/cube/**"
       - "include/**"
+      - "src/graphics/**"
       - ".github/workflows/web.yml"
   workflow_dispatch:
 
@@ -27,7 +28,7 @@ jobs:
       - name: Build
         run: |
           source /tmp/emsdk/emsdk_env.sh
-          em++ web/cube/main.cpp -std=c++20 -O2 -Wall -Wextra -Iinclude \
+          em++ web/cube/main.cpp src/graphics/webgpu_renderer.cpp -std=c++20 -O2 -Wall -Wextra -Iinclude \
             --use-port=emdawnwebgpu -o demo/cube.js
       - name: Commit the build so Vercel can serve it
         run: |
