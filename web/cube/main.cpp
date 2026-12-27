@@ -102,6 +102,10 @@ EMSCRIPTEN_KEEPALIVE void rej_move(float x, float z) {
 }
 
 int main() {
+    // Start far and high enough to see the whole floor on a phone.
+    camera.zoom(0.6f); // distance 9 -> 15
+    camera.orbit(0.0f, 0.3f);
+
     instance = wgpu::CreateInstance();
     instance.RequestAdapter(
         nullptr, wgpu::CallbackMode::AllowSpontaneous,
