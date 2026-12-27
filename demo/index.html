@@ -304,7 +304,18 @@
     if (status !== 0 && !byId("banner").contains(replay)) byId("banner").appendChild(replay);
   }, 150);
   setInterval(() => {
-    if (ready && Module._rej_points) byId("points").textContent = "Points: " + Module._rej_points();
+    if (ready && Module._rej_points && !record) byId("points").textContent = "Points: 0";
+  }, 100);
+  let record = 0;
+  try { record = Number(localStorage.getItem("rej-record")) || 0; } catch {}
+  setInterval(() => {
+    if (!ready || !Module._rej_points) return;
+    const now = Module._rej_points();
+    if (now > record) {
+      record = now;
+      try { localStorage.setItem("rej-record", String(record)); } catch {}
+    }
+    if (record) byId("points").textContent = "Points: " + now + " | Record: " + record;
   }, 100);
   if (navigator.gpu) {
     const script = document.createElement("script");
