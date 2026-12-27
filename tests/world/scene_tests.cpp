@@ -113,5 +113,6 @@ int main() {
     jumper.position = {2.5f, -0.2f, 2.5f};
     air.update(0.0f);
     require(hop.lives == had + 1, "heart gives a life");
+    require(levels.find("chaser2") != nullptr, "second chaser on the last level");
     return 0;
 }

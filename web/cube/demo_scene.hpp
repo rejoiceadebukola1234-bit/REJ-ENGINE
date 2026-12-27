@@ -98,6 +98,36 @@ inline void add_shadow(rej::Scene& scene, std::size_t cube, const rej::GameObjec
     shadow.on_update(shadow, 0.0f);
 }
 
+// The first chaser counts down the head start. `pace` scales its speed.
+inline rej::GameObject& add_chaser(rej::Scene& scene, std::size_t cube, DemoState& state,
+                                   rej::GameObject& player, const std::string& name,
+                                   rej::Vector3 start, float pace) {
+    rej::GameObject& chaser = scene.create(name);
+    chaser.mesh = cube;
+    chaser.position = start;
+    chaser.scale = {0.4f, 0.4f, 0.4f};
+    chaser.material = {{0.60f, 0.02f, 0.02f}};
+    const bool leader = name == "chaser";
+    chaser.on_update = [&state, &player, start, pace, leader](rej::GameObject& self, float dt) {
+        if (state.chaser_wait > 0.0f) {
+            if (leader) state.chaser_wait -= dt;
+            return;
+        }
+        const float speed = (1.2f + 0.5f * static_cast<float>(state.level)) * pace;
+        rej::Vector3 toward = player.position - self.position;
+        toward.y = 0;
+        self.position = self.position + normalize(toward) * std::min(speed * dt, length(toward));
+        rej::push_out(self.position, 0.48f, {0, 0, 0}, 1.25f); // go around the centre cube
+        if (length(player.position - self.position) < 0.75f) {
+            player.position = kPlayerStart;
+            self.position = start;
+            state.chaser_wait = 2.0f;
+            if (--state.lives <= 0) state.status = Status::Lost;
+        }
+    };
+    return chaser;
+}
+
 // Floor, spinning centre cube, circling cubes, player, chaser and coins.
 inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& state) {
     rej::GameObject& player = scene.create("player");
@@ -159,28 +189,8 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     }
 
     // A dark red cube that chases you. Each level makes it faster.
-    rej::GameObject& chaser = scene.create("chaser");
-    chaser.mesh = cube;
-    chaser.position = kChaserStart;
-    chaser.scale = {0.4f, 0.4f, 0.4f};
-    chaser.material = {{0.60f, 0.02f, 0.02f}};
-    chaser.on_update = [&state, &player](rej::GameObject& self, float dt) {
-        if (state.chaser_wait > 0.0f) {
-            state.chaser_wait -= dt;
-            return;
-        }
-        const float speed = 1.2f + 0.5f * static_cast<float>(state.level);
-        rej::Vector3 toward = player.position - self.position;
-        toward.y = 0;
-        self.position = self.position + normalize(toward) * std::min(speed * dt, length(toward));
-        rej::push_out(self.position, 0.48f, {0, 0, 0}, 1.25f); // go around the centre cube
-        if (length(player.position - self.position) < 0.75f) {
-            player.position = kPlayerStart;
-            self.position = kChaserStart;
-            state.chaser_wait = 2.0f;
-            if (--state.lives <= 0) state.status = Status::Lost;
-        }
-    };
+    rej::GameObject& chaser =
+        add_chaser(scene, cube, state, player, "chaser", kChaserStart, 1.0f);
 
     add_shadow(scene, cube, player);
     add_shadow(scene, cube, chaser);
@@ -210,5 +220,8 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         spawn_coins(scene, cube, state, player);
         spawn_boost(scene, cube, state, player);
         spawn_heart(scene, cube, state, player);
+        if (state.level == kLevelCount) // a slower second chaser joins
+            add_shadow(scene, cube,
+                       add_chaser(scene, cube, state, player, "chaser2", {-4.2f, -1.5f, 0}, 0.6f));
     };
 }
