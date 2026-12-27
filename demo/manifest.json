@@ -1,0 +1,9 @@
+{
+  "name": "REJ ENGINE Demo",
+  "short_name": "REJ",
+  "start_url": "/demo/",
+  "display": "standalone",
+  "background_color": "#050505",
+  "theme_color": "#050505",
+  "icons": [{ "src": "/demo/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
