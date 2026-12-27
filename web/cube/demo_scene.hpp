@@ -24,6 +24,7 @@ struct DemoState {
     int lives = kStartLives;
     float boost = 0.0f; // seconds of extra speed left
     
+    bool shield = false; // blocks one catch
     Status status = Status::Playing;
     float chaser_wait = 3.0f; // head start left for the player
 };
@@ -103,6 +104,22 @@ inline void spawn_freeze(rej::Scene& scene, std::size_t cube, DemoState& state,
     };
 }
 
+inline void spawn_shield(rej::Scene& scene, std::size_t cube, DemoState& state,
+                    const rej::GameObject& player) {
+    if (scene.find("shield")) return;
+    rej::GameObject& item = scene.create("shield");
+    item.mesh = cube;
+    item.position = {2.5f, -1.5f, -2.5f};
+    item.scale = {0.3f, 0.3f, 0.3f};
+    item.material = {{0.20f, 0.35f, 0.90f}};
+    item.on_update = [&state, &player](rej::GameObject& self, float) {
+        if (length(player.position - self.position) < 0.7f) {
+            state.shield = true;
+            self.destroy();
+        }
+    };
+}
+
 // A flat dark square on the floor under an object.
 inline void add_shadow(rej::Scene& scene, std::size_t cube, const rej::GameObject& owner) {
     rej::GameObject& shadow = scene.create("shadow");
@@ -139,7 +156,10 @@ inline rej::GameObject& add_chaser(rej::Scene& scene, std::size_t cube, DemoStat
             player.position = kPlayerStart;
             self.position = start;
             state.chaser_wait = 2.0f;
-            if (--state.lives <= 0) state.status = Status::Lost;
+            if (state.shield)
+                state.shield = false;
+            else if (--state.lives <= 0)
+                state.status = Status::Lost;
         }
     };
     return chaser;
@@ -215,6 +235,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     spawn_boost(scene, cube, state, player);
     spawn_heart(scene, cube, state, player);
     spawn_freeze(scene, cube, state, player);
+    spawn_shield(scene, cube, state, player);
 
     // Collisions and rules.
     scene.create("rules").on_update = [&scene, &state, &player, &chaser,
@@ -238,6 +259,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         spawn_coins(scene, cube, state, player);
         spawn_boost(scene, cube, state, player);
         spawn_heart(scene, cube, state, player);
+        spawn_shield(scene, cube, state, player);
         spawn_freeze(scene, cube, state, player);
         if (state.level == kLevelCount) // a slower second chaser joins
             add_shadow(scene, cube,
