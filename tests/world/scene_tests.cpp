@@ -167,5 +167,13 @@ int main() {
         s.update(0.0f);
         require(p.position.z > 0.8f, "pillar blocks the player");
     }
+    {
+        rej::Scene s;
+        DemoState d;
+        build_demo_scene(s, 0, d);
+        d.level = 5;
+        s.update(0.0f);
+        require(s.find("floor")->material.color.x < 0.21f, "level 5 floor");
+    }
     return 0;
 }

@@ -226,6 +226,8 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     floor.on_update = [&state](rej::GameObject& self, float) { // each level has its own floor
         if (state.level == 2) self.material = {{0.22f, 0.34f, 0.28f}};
         if (state.level == 3) self.material = {{0.36f, 0.24f, 0.30f}};
+        if (state.level == 4) self.material = {{0.36f, 0.30f, 0.18f}};
+        if (state.level == 5) self.material = {{0.20f, 0.20f, 0.20f}};
     };
 
     rej::GameObject& centre = scene.create("centre");
