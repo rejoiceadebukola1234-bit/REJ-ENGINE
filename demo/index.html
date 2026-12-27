@@ -31,6 +31,7 @@
 <div id="tools">  <button id="difficulty">Normal</button>
   <button id="view">Reset view</button>
   <button id="in">Zoom in</button> <button id="out">Zoom out</button>
+  <button id="full">Full screen</button>
 </div>
 <p id="log"></p>
 <script>
@@ -190,6 +191,12 @@
   });
   byId("in").addEventListener("click", () => { if (ready) Module._rej_zoom(1.2); });
   byId("out").addEventListener("click", () => { if (ready) Module._rej_zoom(1 / 1.2); });
+  byId("full").hidden = !document.documentElement.requestFullscreen;
+  byId("full").addEventListener("click", () => {
+    const change = document.fullscreenElement
+      ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    change.catch(() => {});
+  });
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
