@@ -32,6 +32,7 @@
   <button id="view">Reset view</button>
   <button id="in">Zoom in</button> <button id="out">Zoom out</button>
   <button id="full">Full screen</button>
+  
 </div>
 <p id="log"></p>
 <script>
@@ -197,6 +198,18 @@
       ? document.exitFullscreen() : document.documentElement.requestFullscreen();
     change.catch(() => {});
   });
+  // Game controller: left stick moves, the bottom button jumps.
+  let stick = false, pressed = false;
+  setInterval(() => {
+    const pad = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean);
+    if (!pad || !ready) return;
+    const [x, z] = pad.axes.map((v) => (Math.abs(v) > 0.2 ? v : 0));
+    if (x || z) { stick = true; begin(); Module._rej_move(x, z); }
+    else if (stick) { stick = false; sendMove(); }
+    const down = pad.buttons[0].pressed;
+    if (down && !pressed) { begin(); Module._rej_jump(); }
+    pressed = down;
+  }, 30);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
