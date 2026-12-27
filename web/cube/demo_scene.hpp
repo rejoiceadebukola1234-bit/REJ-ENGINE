@@ -10,6 +10,7 @@
 constexpr int kCoinCount = 5;
 constexpr int kLevelCount = 3;
 constexpr int kStartLives = 3;
+constexpr int kMaxLives = 5;
 
 enum class Status { Playing = 0, Won = 1, Lost = 2 };
 
@@ -63,6 +64,23 @@ inline void spawn_boost(rej::Scene& scene, std::size_t cube, DemoState& state,
     boost.on_update = [&state, &player](rej::GameObject& self, float) {
         if (length(player.position - self.position) < 0.7f) {
             state.boost = 5.0f;
+            self.destroy();
+        }
+    };
+}
+
+// A floating pink cube that gives back a life. Jump to reach it.
+inline void spawn_heart(rej::Scene& scene, std::size_t cube, DemoState& state,
+                        const rej::GameObject& player) {
+    if (scene.find("heart")) return;
+    rej::GameObject& heart = scene.create("heart");
+    heart.mesh = cube;
+    heart.position = {2.5f, -0.2f, 2.5f};
+    heart.scale = {0.3f, 0.3f, 0.3f};
+    heart.material = {{1.0f, 0.35f, 0.65f}};
+    heart.on_update = [&state, &player](rej::GameObject& self, float) {
+        if (length(player.position - self.position) < 0.7f) {
+            state.lives = std::min(state.lives + 1, kMaxLives);
             self.destroy();
         }
     };
@@ -168,6 +186,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     add_shadow(scene, cube, chaser);
     spawn_coins(scene, cube, state, player);
     spawn_boost(scene, cube, state, player);
+    spawn_heart(scene, cube, state, player);
 
     // Collisions and rules.
     scene.create("rules").on_update = [&scene, &state, &player, &chaser,
@@ -190,5 +209,6 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         chaser.position = kChaserStart;
         spawn_coins(scene, cube, state, player);
         spawn_boost(scene, cube, state, player);
+        spawn_heart(scene, cube, state, player);
     };
 }
