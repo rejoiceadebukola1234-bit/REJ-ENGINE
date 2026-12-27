@@ -1,0 +1,40 @@
+name: web
+
+on:
+  push:
+    paths:
+      - "web/cube/**"
+      - "include/**"
+      - ".github/workflows/web.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: web-${{ github.ref }}
+
+jobs:
+  cube:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Emscripten
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk /tmp/emsdk
+          /tmp/emsdk/emsdk install 7.0.5
+          /tmp/emsdk/emsdk activate 7.0.5
+      - name: Build
+        run: |
+          source /tmp/emsdk/emsdk_env.sh
+          em++ web/cube/main.cpp -std=c++20 -O2 -Wall -Wextra -Iinclude \
+            --use-port=emdawnwebgpu -o demo/cube.js
+      - name: Commit the build so Vercel can serve it
+        run: |
+          git add demo/cube.js demo/cube.wasm
+          if ! git diff --cached --quiet; then
+            git config user.name "${{ github.actor }}"
+            git config user.email "${{ github.actor_id }}+${{ github.actor }}@users.noreply.github.com"
+            git commit -m "Build web cube"
+            git push
+          fi

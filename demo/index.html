@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REJ ENGINE | Cube</title>
+<style>
+  body { margin: 0; background: #050505; color: #eee; font-family: Arial, sans-serif; text-align: center; }
+  canvas { width: 100%; max-width: 960px; aspect-ratio: 4 / 3; }
+  #log { color: #ff8080; padding: 0 16px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>REJ ENGINE</h1>
+<canvas id="canvas"></canvas>
+<p id="log"></p>
+<script>
+  const log = (text) => { document.getElementById("log").textContent += text + "\n"; };
+  var Module = { printErr: (text) => { console.error(text); log(text); } };
+  if (navigator.gpu) {
+    const script = document.createElement("script");
+    script.src = "/demo/cube.js";
+    script.onerror = () => log("cube.js is missing. Has the 'web' build finished?");
+    document.body.appendChild(script);
+  } else {
+    log("This browser does not support WebGPU. Try an up-to-date Chrome.");
+  }
+</script>
+</body>
+</html>
