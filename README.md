@@ -13,7 +13,17 @@ An experimental C++20 game engine with a WebGPU renderer that runs in the browse
 - Graphics: WebGPU renderer, meshes, materials and an orbit camera
 - World: scenes and game objects
 
-Planned: physics, audio, asset loading, AI and ECS.
+Basic collision and gravity are in the demo. Planned: full physics, audio, asset loading, AI and ECS.
+
+## Demo game
+
+Collect five gold cubes on each of three levels without being caught.
+
+- Move: on-screen arrows, WASD or arrow keys
+- Jump: JUMP or Space (press again in the air for a double jump)
+- Pause: Pause button or P
+- Light blue cube: speed boost
+- Pink cube: extra life
 
 ## Build and test
 
