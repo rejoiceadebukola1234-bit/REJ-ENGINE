@@ -20,6 +20,8 @@ std::unique_ptr<rej::Renderer> renderer;
 rej::OrbitCamera camera;
 rej::Scene scene;
 double last_time = 0;
+float input_x = 0, input_z = 0;
+rej::Vector3 player_move;
 
 // Match the drawing buffer to the canvas size on screen.
 void fit_canvas() {
@@ -37,7 +39,11 @@ void frame() {
     if (!renderer->begin(camera.projection(renderer->aspect()) * camera.view())) return;
 
     const double now = emscripten_get_now() / 1000.0;
-    scene.update(static_cast<float>(now - last_time));
+    // Turn the input so that "up" always means away from the camera.
+    player_move = rej::Quaternion::from_axis_angle({0, 1, 0}, camera.yaw())
+                      .rotate({input_x, 0, input_z});
+    // A hidden tab can pause the page, so limit the time step.
+    scene.update(static_cast<float>(std::min(now - last_time, 0.1)));
     last_time = now;
     scene.render(*renderer);
     renderer->end();
@@ -54,7 +60,7 @@ void start() {
     surface.GetCapabilities(adapter, &capabilities);
 
     renderer = std::make_unique<rej::Renderer>(device, surface, capabilities.formats[0]);
-    build_demo_scene(scene, renderer->add_mesh(rej::make_cube()));
+    build_demo_scene(scene, renderer->add_mesh(rej::make_cube()), player_move);
     last_time = emscripten_get_now() / 1000.0;
     emscripten_set_main_loop(frame, 0, false);
 }
@@ -83,10 +89,14 @@ void request_device() {
 
 } // namespace
 
-// Called by the page's touch and mouse handlers.
+// Called by the page's touch, mouse and keyboard handlers.
 extern "C" {
 EMSCRIPTEN_KEEPALIVE void rej_orbit(float yaw, float pitch) { camera.orbit(yaw, pitch); }
 EMSCRIPTEN_KEEPALIVE void rej_zoom(float factor) { camera.zoom(factor); }
+EMSCRIPTEN_KEEPALIVE void rej_move(float x, float z) {
+    input_x = x;
+    input_z = z;
+}
 }
 
 int main() {

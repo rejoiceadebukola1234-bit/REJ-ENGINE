@@ -32,12 +32,19 @@ int main() {
     require(scene.size() == 1 && scene.find("child"), "created during update");
 
     rej::Scene demo;
-    build_demo_scene(demo, 0);
+    rej::Vector3 move;
+    build_demo_scene(demo, 0, move);
     FakeRenderer renderer;
     demo.render(renderer);
-    require(renderer.draws == 6, "six cubes drawn");
+    require(renderer.draws == 7, "seven cubes drawn");
     const float x = demo.find("moon0")->position.x;
     demo.update(1.0f);
     require(demo.find("moon0")->position.x < x, "moon moved");
+    rej::GameObject& player = *demo.find("player");
+    move = {1, 0, 0};
+    demo.update(0.5f);
+    require(player.position.x > 1.9f, "player moved");
+    demo.update(10.0f);
+    require(player.position.x < 4.7f, "player stays on floor");
     return 0;
 }

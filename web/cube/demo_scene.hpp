@@ -2,11 +2,26 @@
 
 #include "rej/world/scene.hpp"
 
+#include <algorithm>
 #include <cstddef>
 #include <string>
 
 // Floor, spinning centre cube, and four smaller cubes circling it.
-inline void build_demo_scene(rej::Scene& scene, std::size_t cube) {
+// `move` is the direction the player wants to go; it must outlive the scene.
+inline void build_demo_scene(rej::Scene& scene, std::size_t cube, const rej::Vector3& move) {
+    rej::GameObject& player = scene.create("player");
+    player.mesh = cube;
+    player.position = {0, -1.5f, 4};
+    player.scale = {0.4f, 0.4f, 0.4f};
+    player.material = {{0.95f, 0.95f, 0.95f}};
+    player.on_update = [&move](rej::GameObject& self, float dt) {
+        const rej::Vector3 direction = length(move) > 1.0f ? normalize(move) : move;
+        self.position = self.position + direction * (4.0f * dt);
+        // Stay on the floor, which reaches 5 units each way.
+        self.position.x = std::clamp(self.position.x, -4.6f, 4.6f);
+        self.position.z = std::clamp(self.position.z, -4.6f, 4.6f);
+    };
+
     rej::GameObject& floor = scene.create("floor");
     floor.mesh = cube;
     floor.position = {0, -2, 0};

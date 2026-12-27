@@ -6,14 +6,23 @@
 <title>REJ ENGINE | Cube</title>
 <style>
   body { margin: 0; background: #050505; color: #eee; font-family: Arial, sans-serif; text-align: center; }
-  canvas { display: block; width: 100%; height: 70vh; touch-action: none; cursor: grab; }
+  canvas { display: block; width: 100%; height: 62vh; touch-action: none; cursor: grab; }
+  #pad { display: inline-grid; grid-template-columns: repeat(3, 64px); gap: 6px; }
+  #pad button { height: 52px; font-size: 22px; background: #222; color: #eee; border: 1px solid #555;
+                border-radius: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
   #log { color: #ff8080; padding: 0 16px; white-space: pre-wrap; }
 </style>
 </head>
 <body>
 <h1>REJ ENGINE</h1>
 <canvas id="canvas"></canvas>
-<p>Drag to orbit. Pinch or scroll to zoom.</p>
+<p>Drag to orbit. Pinch or scroll to zoom. Move the white cube with the arrows or WASD.</p>
+<div id="pad">
+  <span></span><button data-key="ArrowUp" aria-label="Forward">&#9650;</button><span></span>
+  <button data-key="ArrowLeft" aria-label="Left">&#9664;</button>
+  <button data-key="ArrowDown" aria-label="Back">&#9660;</button>
+  <button data-key="ArrowRight" aria-label="Right">&#9654;</button>
+</div>
 <p id="log"></p>
 <script>
   const log = (text) => { document.getElementById("log").textContent += text + "\n"; };
@@ -49,6 +58,30 @@
     e.preventDefault();
     if (ready) Module._rej_zoom(Math.exp(-e.deltaY * 0.001));
   }, { passive: false });
+
+  // Movement: on-screen buttons and keyboard share one set of held keys.
+  const held = new Set();
+  const names = { KeyW: "ArrowUp", KeyA: "ArrowLeft", KeyS: "ArrowDown", KeyD: "ArrowRight" };
+  const sendMove = () => {
+    if (ready && Module._rej_move)
+      Module._rej_move(held.has("ArrowRight") - held.has("ArrowLeft"),
+                       held.has("ArrowDown") - held.has("ArrowUp"));
+  };
+  const press = (key, down) => { down ? held.add(key) : held.delete(key); sendMove(); };
+  for (const button of document.querySelectorAll("#pad button")) {
+    button.addEventListener("pointerdown", () => press(button.dataset.key, true));
+    for (const type of ["pointerup", "pointercancel", "pointerleave"])
+      button.addEventListener(type, () => press(button.dataset.key, false));
+    button.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+  for (const [type, down] of [["keydown", true], ["keyup", false]])
+    addEventListener(type, (e) => {
+      const key = names[e.code] || e.code;
+      if (!key.startsWith("Arrow")) return;
+      e.preventDefault();
+      press(key, down);
+    });
+  addEventListener("blur", () => { held.clear(); sendMove(); });
 
   if (navigator.gpu) {
     const script = document.createElement("script");
