@@ -21,6 +21,7 @@
 <p><span id="time">0.0 s</span> <button id="pause">Pause</button> <button id="sound">Sound on</button> <button id="again" hidden>Play again</button></p>
 <div id="power"></div>
 <div id="warning"></div>
+<div id="wins"></div>
 <canvas id="canvas"></canvas>
 <p>Drag to orbit. Pinch or scroll to zoom. Move with the arrows or WASD. Jump with JUMP or Space.</p>
 <p style="font-size:13px">Gold: collect · Light blue: speed · Pink: life · White-blue: freeze · Dark blue: shield · Silver: magnet</p>
@@ -237,6 +238,17 @@
     }
     heldLives = now;
   }, 100);
+  let wins = 0, counted = false;
+  try { wins = Number(localStorage.getItem("rej-wins")) || 0; } catch {}
+  const showWins = () => { byId("wins").textContent = wins ? "Games won: " + wins : ""; };
+  showWins();
+  setInterval(() => {
+    if (counted || !ready || !Module._rej_status || Module._rej_status() !== 1) return;
+    counted = true;
+    ++wins;
+    try { localStorage.setItem("rej-wins", String(wins)); } catch {}
+    showWins();
+  }, 200);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
