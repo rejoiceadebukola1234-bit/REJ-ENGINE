@@ -138,5 +138,13 @@ int main() {
         s.update(0.0f);
         require(d.magnet > 0.0f, "magnet collected");
     }
+    {
+        rej::Scene s;
+        DemoState d;
+        build_demo_scene(s, 0, d);
+        d.level = 2;
+        s.update(0.0f);
+        require(s.find("floor")->material.color.y > 0.33f, "level 2 floor");
+    }
     return 0;
 }
