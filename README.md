@@ -24,6 +24,11 @@ Collect five gold cubes on each of three levels without being caught.
 - Pause: Pause button or P
 - Light blue cube: speed boost
 - Pink cube: extra life
+- Pale blue cube: freezes the chasers
+- Dark blue cube: shield against one catch
+- Silver cube: magnet that pulls gold closer
+- Difficulty, camera, zoom and full screen buttons are under the arrows
+- Game controllers: left stick to move, bottom button to jump
 
 ## Build and test
 
