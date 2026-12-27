@@ -4,6 +4,7 @@
 #include "rej/world/scene.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstddef>
 #include <string>
 
@@ -48,6 +49,8 @@ inline void spawn_coins(rej::Scene& scene, std::size_t cube, DemoState& state,
         coin.material = {{1.0f, 0.85f, 0.10f}};
         coin.on_update = [&state, &player, angle = 0.0f](rej::GameObject& self, float dt) mutable {
             angle += dt * 3.0f;
+            const float size = 0.25f + 0.04f * std::sin(angle * 2.0f);
+            self.scale = {size, size, size};
             self.rotation = rej::Quaternion::from_axis_angle({0, 1, 0}, angle);
             const rej::Vector3 pull = player.position - self.position;
             if (state.magnet > 0.0f)
