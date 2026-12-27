@@ -37,7 +37,7 @@ int main() {
     build_demo_scene(demo, 0, state);
     FakeRenderer renderer;
     demo.render(renderer);
-    require(renderer.draws == 13, "thirteen cubes drawn");
+    require(renderer.draws == 15, "fifteen cubes drawn");
     const float x = demo.find("moon0")->position.x;
     demo.update(1.0f);
     require(demo.find("moon0")->position.x < x, "moon moved");
@@ -76,8 +76,24 @@ int main() {
     chase.update(3.0f);
     chase.update(0.5f);
     require(chaser.position.z > -4.2f, "chaser moves");
-    runner.position = chaser.position;
-    chase.update(0.0f);
-    require(runner.position.z > 3.5f, "caught player restarts"); // a circling cube may nudge it
+    for (int lives = 2; lives >= 0; --lives) {
+        idle.chaser_wait = 0;
+        runner.position = chaser.position;
+        chase.update(0.0f);
+        require(idle.lives == lives, "caught costs a life");
+    }
+    require(idle.status == Status::Lost, "no lives ends the game");
+
+    rej::Scene levels;
+    DemoState progress;
+    build_demo_scene(levels, 0, progress);
+    for (int level = 2; level <= kLevelCount; ++level) {
+        progress.score = kCoinCount;
+        levels.update(0.0f);
+        require(progress.level == level && progress.score == 0, "next level");
+    }
+    progress.score = kCoinCount;
+    levels.update(0.0f);
+    require(progress.status == Status::Won, "last level wins");
     return 0;
 }

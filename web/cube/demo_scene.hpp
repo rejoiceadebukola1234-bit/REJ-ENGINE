@@ -7,20 +7,66 @@
 #include <cstddef>
 #include <string>
 
-// Floor, spinning centre cube, and four smaller cubes circling it.
 constexpr int kCoinCount = 5;
+constexpr int kLevelCount = 3;
+constexpr int kStartLives = 3;
+
+enum class Status { Playing = 0, Won = 1, Lost = 2 };
 
 // Input and progress shared with the page. It must outlive the scene.
 struct DemoState {
     rej::Vector3 move; // direction the player wants to go
     bool jump = false; // set on a press, cleared by the player
-    int score = 0;
+    bool paused = false;
+    int score = 0;     // coins collected in this level
+    int level = 1;
+    int lives = kStartLives;
+    Status status = Status::Playing;
+    float chaser_wait = 3.0f; // head start left for the player
 };
 
+inline const rej::Vector3 kPlayerStart{0, -1.5f, 4};
+inline const rej::Vector3 kChaserStart{0, -1.5f, -4.2f};
+
+inline void spawn_coins(rej::Scene& scene, std::size_t cube, DemoState& state,
+                        const rej::GameObject& player) {
+    // The last two float, so they need a jump.
+    const rej::Vector3 spots[kCoinCount] = {
+        {4, -1.5f, 4}, {-4, -1.5f, 4}, {-4, -1.5f, -4}, {4, -0.2f, -4}, {0, -0.2f, -2.2f}};
+    for (const rej::Vector3& spot : spots) {
+        rej::GameObject& coin = scene.create("coin");
+        coin.mesh = cube;
+        coin.position = spot;
+        coin.scale = {0.25f, 0.25f, 0.25f};
+        coin.material = {{1.0f, 0.85f, 0.10f}};
+        coin.on_update = [&state, &player, angle = 0.0f](rej::GameObject& self, float dt) mutable {
+            angle += dt * 3.0f;
+            self.rotation = rej::Quaternion::from_axis_angle({0, 1, 0}, angle);
+            if (length(player.position - self.position) < 0.7f) {
+                ++state.score;
+                self.destroy();
+            }
+        };
+    }
+}
+
+// A flat dark square on the floor under an object.
+inline void add_shadow(rej::Scene& scene, std::size_t cube, const rej::GameObject& owner) {
+    rej::GameObject& shadow = scene.create("shadow");
+    shadow.mesh = cube;
+    shadow.scale = {0.4f, 0.005f, 0.4f};
+    shadow.material = {{0.06f, 0.07f, 0.09f}};
+    shadow.on_update = [&owner](rej::GameObject& self, float) {
+        self.position = {owner.position.x, -1.89f, owner.position.z};
+    };
+    shadow.on_update(shadow, 0.0f);
+}
+
+// Floor, spinning centre cube, circling cubes, player, chaser and coins.
 inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& state) {
     rej::GameObject& player = scene.create("player");
     player.mesh = cube;
-    player.position = {0, -1.5f, 4};
+    player.position = kPlayerStart;
     player.scale = {0.4f, 0.4f, 0.4f};
     player.material = {{0.95f, 0.95f, 0.95f}};
     player.on_update = [&state, rise = 0.0f](rej::GameObject& self, float dt) mutable {
@@ -33,8 +79,8 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
             self.position.y = ground;
             rise = 0.0f;
         }
-        const rej::Vector3& move = state.move;
-        const rej::Vector3 direction = length(move) > 1.0f ? normalize(move) : move;
+        const rej::Vector3 direction =
+            length(state.move) > 1.0f ? normalize(state.move) : state.move;
         self.position = self.position + direction * (4.0f * dt);
         // Stay on the floor, which reaches 5 units each way.
         self.position.x = std::clamp(self.position.x, -4.6f, 4.6f);
@@ -71,53 +117,53 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         moon.on_update(moon, 0.0f); // place it before the first frame
     }
 
-    // Gold cubes to collect. The last two float, so they need a jump.
-    const rej::Vector3 spots[kCoinCount] = {
-        {4, -1.5f, 4}, {-4, -1.5f, 4}, {-4, -1.5f, -4}, {4, -0.2f, -4}, {0, -0.2f, -2.2f}};
-    for (const rej::Vector3& spot : spots) {
-        rej::GameObject& coin = scene.create("coin");
-        coin.mesh = cube;
-        coin.position = spot;
-        coin.scale = {0.2f, 0.2f, 0.2f};
-        coin.material = {{1.0f, 0.85f, 0.10f}};
-        coin.on_update = [&state, &player, angle = 0.0f](rej::GameObject& self, float dt) mutable {
-            angle += dt * 3.0f;
-            self.rotation = rej::Quaternion::from_axis_angle({0, 1, 0}, angle);
-            if (length(player.position - self.position) < 0.65f) {
-                ++state.score;
-                self.destroy();
-            }
-        };
-    }
-
-    // A dark red cube that chases you. Touching it sends you back to the start.
+    // A dark red cube that chases you. Each level makes it faster.
     rej::GameObject& chaser = scene.create("chaser");
     chaser.mesh = cube;
-    chaser.position = {0, -1.5f, -4.2f};
+    chaser.position = kChaserStart;
     chaser.scale = {0.4f, 0.4f, 0.4f};
     chaser.material = {{0.60f, 0.02f, 0.02f}};
-    chaser.on_update = [&player, wait = 3.0f](rej::GameObject& self, float dt) mutable {
-        if (wait > 0.0f) { // head start for the player
-            wait -= dt;
+    chaser.on_update = [&state, &player](rej::GameObject& self, float dt) {
+        if (state.chaser_wait > 0.0f) {
+            state.chaser_wait -= dt;
             return;
         }
+        const float speed = 1.2f + 0.5f * static_cast<float>(state.level);
         rej::Vector3 toward = player.position - self.position;
         toward.y = 0;
-        self.position = self.position + normalize(toward) * std::min(1.6f * dt, length(toward));
+        self.position = self.position + normalize(toward) * std::min(speed * dt, length(toward));
         rej::push_out(self.position, 0.48f, {0, 0, 0}, 1.25f); // go around the centre cube
         if (length(player.position - self.position) < 0.75f) {
-            player.position = {0, -1.5f, 4};
-            self.position = {0, -1.5f, -4.2f};
-            wait = 2.0f;
+            player.position = kPlayerStart;
+            self.position = kChaserStart;
+            state.chaser_wait = 2.0f;
+            if (--state.lives <= 0) state.status = Status::Lost;
         }
     };
 
-    // Created last, so it runs after everything has moved.
-    scene.create("collisions").on_update = [&scene, &player](rej::GameObject&, float) {
-        rej::push_out(player.position, 0.48f, scene.find("centre")->position, 1.25f);
-        if (player.position.y > -0.5f) return; // high enough to clear the small cubes
-        for (int i = 0; i < 4; ++i)
-            rej::push_out(player.position, 0.48f,
-                          scene.find("moon" + std::to_string(i))->position, 0.6f);
+    add_shadow(scene, cube, player);
+    add_shadow(scene, cube, chaser);
+    spawn_coins(scene, cube, state, player);
+
+    // Collisions and rules.
+    scene.create("rules").on_update = [&scene, &state, &player, &chaser,
+                                       cube](rej::GameObject&, float) {
+        rej::push_out(player.position, 0.48f, {0, 0, 0}, 1.25f);
+        if (player.position.y <= -0.5f) // higher than this clears the small cubes
+            for (int i = 0; i < 4; ++i)
+                rej::push_out(player.position, 0.48f,
+                              scene.find("moon" + std::to_string(i))->position, 0.6f);
+
+        if (state.status != Status::Playing || state.score < kCoinCount) return;
+        if (state.level == kLevelCount) {
+            state.status = Status::Won;
+            return;
+        }
+        ++state.level;
+        state.score = 0;
+        state.chaser_wait = 3.0f;
+        player.position = kPlayerStart;
+        chaser.position = kChaserStart;
+        spawn_coins(scene, cube, state, player);
     };
 }

@@ -36,6 +36,9 @@ void fit_canvas() {
 
 void frame() {
     fit_canvas();
+    // Follow the player part of the way, so the whole floor stays easy to see.
+    if (const rej::GameObject* player = scene.find("player"))
+        camera.target = {player->position.x * 0.35f, 0, player->position.z * 0.35f};
     if (!renderer->begin(camera.projection(renderer->aspect()) * camera.view())) return;
 
     const double now = emscripten_get_now() / 1000.0;
@@ -43,7 +46,8 @@ void frame() {
     state.move = rej::Quaternion::from_axis_angle({0, 1, 0}, camera.yaw())
                       .rotate({input_x, 0, input_z});
     // A hidden tab can pause the page, so limit the time step.
-    scene.update(static_cast<float>(std::min(now - last_time, 0.1)));
+    if (!state.paused && state.status == Status::Playing)
+        scene.update(static_cast<float>(std::min(now - last_time, 0.1)));
     last_time = now;
     scene.render(*renderer);
     renderer->end();
@@ -93,7 +97,13 @@ void request_device() {
 extern "C" {
 EMSCRIPTEN_KEEPALIVE void rej_orbit(float yaw, float pitch) { camera.orbit(yaw, pitch); }
 EMSCRIPTEN_KEEPALIVE void rej_zoom(float factor) { camera.zoom(factor); }
-EMSCRIPTEN_KEEPALIVE void rej_jump() { state.jump = true; }
+EMSCRIPTEN_KEEPALIVE void rej_jump() {
+    if (!state.paused) state.jump = true;
+}
+EMSCRIPTEN_KEEPALIVE void rej_pause(int paused) { state.paused = paused != 0; }
+EMSCRIPTEN_KEEPALIVE int rej_level() { return state.level; }
+EMSCRIPTEN_KEEPALIVE int rej_lives() { return state.lives; }
+EMSCRIPTEN_KEEPALIVE int rej_status() { return static_cast<int>(state.status); }
 EMSCRIPTEN_KEEPALIVE int rej_score() { return state.score; }
 EMSCRIPTEN_KEEPALIVE void rej_move(float x, float z) {
     input_x = x;
