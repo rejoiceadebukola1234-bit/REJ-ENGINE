@@ -20,6 +20,7 @@
 <p id="score">Collect the gold cubes. Avoid the red one.</p>
 <p><span id="time">0.0 s</span> <button id="pause">Pause</button> <button id="sound">Sound on</button> <button id="again" hidden>Play again</button></p>
 <div id="power"></div>
+<div id="warning"></div>
 <canvas id="canvas"></canvas>
 <p>Drag to orbit. Pinch or scroll to zoom. Move with the arrows or WASD. Jump with JUMP or Space.</p>
 <p style="font-size:13px">Gold: collect · Light blue: speed · Pink: life · White-blue: freeze · Dark blue: shield · Silver: magnet</p>
@@ -220,6 +221,11 @@
     if (Module._rej_shield()) active.push("Shield on");
     byId("power").textContent = active.join(" | ");
   }, 200);
+  setInterval(() => {
+    if (!ready || !Module._rej_wait) return;
+    const wait = Module._rej_wait();
+    byId("warning").textContent = wait > 0 ? "Chaser moves in " + Math.ceil(wait) : "";
+  }, 100);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
