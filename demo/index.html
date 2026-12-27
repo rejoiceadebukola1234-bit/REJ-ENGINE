@@ -15,7 +15,8 @@
 </head>
 <body>
 <h1>REJ ENGINE</h1>
-<p id="score">Collect the 5 gold cubes</p>
+<p id="score">Collect the 5 gold cubes. Avoid the red one that follows you.</p>
+<p><span id="time">0.0 s</span> <button id="again" hidden>Play again</button></p>
 <canvas id="canvas"></canvas>
 <p>Drag to orbit. Pinch or scroll to zoom. Move with the arrows or WASD. Jump with JUMP or Space.</p>
 <div id="pad">
@@ -90,12 +91,36 @@
     e.preventDefault();
     if (!e.repeat) jump();
   });
+  // The clock starts with your first move and stops when you win.
+  let started = 0, finished = false, best = 0;
+  try { best = Number(localStorage.getItem("rej-best")) || 0; } catch {}
+  const clock = document.getElementById("time");
+  const again = document.getElementById("again");
+  const bestText = () => best ? " | Best: " + best.toFixed(1) + " s" : "";
+  clock.textContent += bestText();
+  const begin = () => { if (ready && !started) started = performance.now(); };
+  addEventListener("keydown", (e) => { if (names[e.code] || e.code.startsWith("Arrow") || e.code === "Space") begin(); });
+  document.getElementById("pad").addEventListener("pointerdown", begin);
+  again.addEventListener("click", () => location.reload());
+  setInterval(() => {
+    if (finished || !started) return;
+    const seconds = (performance.now() - started) / 1000;
+    clock.textContent = seconds.toFixed(1) + " s" + bestText();
+    if (!Module._rej_score || Module._rej_score() < 5) return;
+    finished = true;
+    again.hidden = false;
+    if (!best || seconds < best) {
+      best = seconds;
+      try { localStorage.setItem("rej-best", String(best)); } catch {}
+    }
+    clock.textContent = seconds.toFixed(1) + " s" + bestText();
+  }, 100);
   setInterval(() => {
     if (!ready || !Module._rej_score) return;
     const score = Module._rej_score();
     if (score > 0)
       document.getElementById("score").textContent =
-        score === 5 ? "You win! Refresh to play again." : "Score: " + score + " / 5";
+        score === 5 ? "You win!" : "Score: " + score + " / 5";
   }, 100);
   addEventListener("blur", () => { held.clear(); sendMove(); });
 

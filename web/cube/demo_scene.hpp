@@ -90,6 +90,28 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         };
     }
 
+    // A dark red cube that chases you. Touching it sends you back to the start.
+    rej::GameObject& chaser = scene.create("chaser");
+    chaser.mesh = cube;
+    chaser.position = {0, -1.5f, -4.2f};
+    chaser.scale = {0.4f, 0.4f, 0.4f};
+    chaser.material = {{0.60f, 0.02f, 0.02f}};
+    chaser.on_update = [&player, wait = 3.0f](rej::GameObject& self, float dt) mutable {
+        if (wait > 0.0f) { // head start for the player
+            wait -= dt;
+            return;
+        }
+        rej::Vector3 toward = player.position - self.position;
+        toward.y = 0;
+        self.position = self.position + normalize(toward) * std::min(1.6f * dt, length(toward));
+        rej::push_out(self.position, 0.48f, {0, 0, 0}, 1.25f); // go around the centre cube
+        if (length(player.position - self.position) < 0.75f) {
+            player.position = {0, -1.5f, 4};
+            self.position = {0, -1.5f, -4.2f};
+            wait = 2.0f;
+        }
+    };
+
     // Created last, so it runs after everything has moved.
     scene.create("collisions").on_update = [&scene, &player](rej::GameObject&, float) {
         rej::push_out(player.position, 0.48f, scene.find("centre")->position, 1.25f);

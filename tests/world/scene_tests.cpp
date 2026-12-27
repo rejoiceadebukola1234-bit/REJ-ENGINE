@@ -37,11 +37,13 @@ int main() {
     build_demo_scene(demo, 0, state);
     FakeRenderer renderer;
     demo.render(renderer);
-    require(renderer.draws == 12, "twelve cubes drawn");
+    require(renderer.draws == 13, "thirteen cubes drawn");
     const float x = demo.find("moon0")->position.x;
     demo.update(1.0f);
     require(demo.find("moon0")->position.x < x, "moon moved");
     rej::GameObject& player = *demo.find("player");
+    demo.find("chaser")->destroy(); // tested separately below
+    demo.update(0.0f);
     player.position = {0, -1.5f, 0};
     demo.update(0.0f);
     require(std::fabs(rej::length({player.position.x, 0, player.position.z}) - 1.73f) < 0.01f,
@@ -66,5 +68,16 @@ int main() {
     require(state.score == before + 1, "coin collected");
     demo.update(0.0f);
     require(state.score == before + 1, "coin counted once");
+    rej::Scene chase;
+    DemoState idle;
+    build_demo_scene(chase, 0, idle);
+    rej::GameObject& runner = *chase.find("player");
+    rej::GameObject& chaser = *chase.find("chaser");
+    chase.update(3.0f);
+    chase.update(0.5f);
+    require(chaser.position.z > -4.2f, "chaser moves");
+    runner.position = chaser.position;
+    chase.update(0.0f);
+    require(runner.position.z > 3.5f, "caught player restarts"); // a circling cube may nudge it
     return 0;
 }
