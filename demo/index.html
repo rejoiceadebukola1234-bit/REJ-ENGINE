@@ -295,6 +295,13 @@
       byId("banner").textContent = text;
     }
   }, 100);
+  const replay = document.createElement("button");
+  replay.textContent = "Play again";
+  replay.style.cssText = "display:block;margin:10px auto 0;padding:10px 18px";
+  replay.addEventListener("click", () => location.reload());
+  setInterval(() => {
+    if (status !== 0 && !byId("banner").contains(replay)) byId("banner").appendChild(replay);
+  }, 150);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
