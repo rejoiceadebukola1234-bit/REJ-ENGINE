@@ -69,9 +69,13 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     player.position = kPlayerStart;
     player.scale = {0.4f, 0.4f, 0.4f};
     player.material = {{0.95f, 0.95f, 0.95f}};
-    player.on_update = [&state, rise = 0.0f](rej::GameObject& self, float dt) mutable {
+    player.on_update = [&state, rise = 0.0f, jumps = 0](rej::GameObject& self, float dt) mutable {
         constexpr float ground = -1.5f;
-        if (state.jump && self.position.y <= ground) rise = 7.0f;
+        if (self.position.y <= ground) jumps = 0;
+        if (state.jump && jumps < 2) { // a second press jumps again in the air
+            rise = 7.0f;
+            ++jumps;
+        }
         state.jump = false;
         rise -= 15.0f * dt; // gravity
         self.position.y += rise * dt;

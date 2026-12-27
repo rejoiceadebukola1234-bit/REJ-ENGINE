@@ -95,5 +95,15 @@ int main() {
     progress.score = kCoinCount;
     levels.update(0.0f);
     require(progress.status == Status::Won, "last level wins");
+    rej::Scene air;
+    DemoState hop;
+    build_demo_scene(air, 0, hop);
+    rej::GameObject& jumper = *air.find("player");
+    hop.jump = true;
+    for (int i = 0; i < 20; ++i) air.update(0.02f);
+    const float single = jumper.position.y;
+    hop.jump = true;
+    for (int i = 0; i < 20; ++i) air.update(0.02f);
+    require(jumper.position.y > single, "double jump goes higher");
     return 0;
 }
