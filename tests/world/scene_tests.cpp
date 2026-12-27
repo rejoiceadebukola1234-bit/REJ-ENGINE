@@ -183,5 +183,13 @@ int main() {
         s.update(0.0f);
         require(d.points == 100, "gold gives points");
     }
+    {
+        rej::Scene s;
+        DemoState d;
+        build_demo_scene(s, 0, d);
+        d.score = kCoinCount;
+        s.update(0.0f);
+        require(d.points == 500, "level bonus");
+    }
     return 0;
 }

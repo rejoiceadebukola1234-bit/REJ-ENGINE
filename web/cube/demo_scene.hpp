@@ -292,6 +292,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
                               scene.find("moon" + std::to_string(i))->position, 0.6f);
 
         if (state.status != Status::Playing || state.score < kCoinCount) return;
+        state.points += 500; // level cleared
         if (state.level == kLevelCount) {
             state.status = Status::Won;
             return;
