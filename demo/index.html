@@ -226,6 +226,17 @@
     const wait = Module._rej_wait();
     byId("warning").textContent = wait > 0 ? "Chaser moves in " + Math.ceil(wait) : "";
   }, 100);
+  // Flash the page red when a life is lost.
+  let heldLives = 3;
+  setInterval(() => {
+    if (!ready || !Module._rej_lives) return;
+    const now = Module._rej_lives();
+    if (now < heldLives) {
+      document.body.style.background = "#5a0d0d";
+      setTimeout(() => { document.body.style.background = ""; }, 250);
+    }
+    heldLives = now;
+  }, 100);
   if (navigator.gpu) {
     const script = document.createElement("script");
     script.src = "/demo/cube.js";
