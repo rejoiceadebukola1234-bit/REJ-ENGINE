@@ -6,7 +6,7 @@
 <title>REJ ENGINE | Cube</title>
 <style>
   body { margin: 0; background: #050505; color: #eee; font-family: Arial, sans-serif; text-align: center; }
-  canvas { display: block; width: 100%; height: 62vh; touch-action: none; cursor: grab; }
+  canvas { display: block; width: 100%; height: 58vh; touch-action: none; cursor: grab; }
   #pad { display: inline-grid; grid-template-columns: repeat(3, 64px); gap: 6px; }
   #pad button { height: 52px; font-size: 22px; background: #222; color: #eee; border: 1px solid #555;
                 border-radius: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -15,10 +15,12 @@
 </head>
 <body>
 <h1>REJ ENGINE</h1>
+<p id="score">Collect the 5 gold cubes</p>
 <canvas id="canvas"></canvas>
-<p>Drag to orbit. Pinch or scroll to zoom. Move the white cube with the arrows or WASD.</p>
+<p>Drag to orbit. Pinch or scroll to zoom. Move with the arrows or WASD. Jump with JUMP or Space.</p>
 <div id="pad">
-  <span></span><button data-key="ArrowUp" aria-label="Forward">&#9650;</button><span></span>
+  <span></span><button data-key="ArrowUp" aria-label="Forward">&#9650;</button>
+  <button id="jump" style="font-size:14px">JUMP</button>
   <button data-key="ArrowLeft" aria-label="Left">&#9664;</button>
   <button data-key="ArrowDown" aria-label="Back">&#9660;</button>
   <button data-key="ArrowRight" aria-label="Right">&#9654;</button>
@@ -68,7 +70,7 @@
                        held.has("ArrowDown") - held.has("ArrowUp"));
   };
   const press = (key, down) => { down ? held.add(key) : held.delete(key); sendMove(); };
-  for (const button of document.querySelectorAll("#pad button")) {
+  for (const button of document.querySelectorAll("#pad button[data-key]")) {
     button.addEventListener("pointerdown", () => press(button.dataset.key, true));
     for (const type of ["pointerup", "pointercancel", "pointerleave"])
       button.addEventListener(type, () => press(button.dataset.key, false));
@@ -81,6 +83,20 @@
       e.preventDefault();
       press(key, down);
     });
+  const jump = () => { if (ready && Module._rej_jump) Module._rej_jump(); };
+  document.getElementById("jump").addEventListener("pointerdown", jump);
+  addEventListener("keydown", (e) => {
+    if (e.code !== "Space") return;
+    e.preventDefault();
+    if (!e.repeat) jump();
+  });
+  setInterval(() => {
+    if (!ready || !Module._rej_score) return;
+    const score = Module._rej_score();
+    if (score > 0)
+      document.getElementById("score").textContent =
+        score === 5 ? "You win! Refresh to play again." : "Score: " + score + " / 5";
+  }, 100);
   addEventListener("blur", () => { held.clear(); sendMove(); });
 
   if (navigator.gpu) {

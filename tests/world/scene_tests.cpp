@@ -33,11 +33,11 @@ int main() {
     require(scene.size() == 1 && scene.find("child"), "created during update");
 
     rej::Scene demo;
-    rej::Vector3 move;
-    build_demo_scene(demo, 0, move);
+    DemoState state;
+    build_demo_scene(demo, 0, state);
     FakeRenderer renderer;
     demo.render(renderer);
-    require(renderer.draws == 7, "seven cubes drawn");
+    require(renderer.draws == 12, "twelve cubes drawn");
     const float x = demo.find("moon0")->position.x;
     demo.update(1.0f);
     require(demo.find("moon0")->position.x < x, "moon moved");
@@ -47,10 +47,24 @@ int main() {
     require(std::fabs(rej::length({player.position.x, 0, player.position.z}) - 1.73f) < 0.01f,
             "player pushed out of the centre cube");
     player.position = {0, -1.5f, 4};
-    move = {1, 0, 0};
+    state.move = {1, 0, 0};
     demo.update(0.5f);
     require(player.position.x > 1.9f, "player moved");
     demo.update(10.0f);
     require(player.position.x < 4.7f, "player stays on floor");
+    state.move = {};
+    player.position = {0, -1.5f, 3};
+    state.jump = true;
+    demo.update(0.1f);
+    require(player.position.y > -1.5f, "jumped");
+    for (int i = 0; i < 100; ++i) demo.update(0.02f);
+    require(player.position.y == -1.5f, "landed");
+
+    const int before = state.score;
+    player.position = {-4, -1.5f, 4};
+    demo.update(0.0f);
+    require(state.score == before + 1, "coin collected");
+    demo.update(0.0f);
+    require(state.score == before + 1, "coin counted once");
     return 0;
 }

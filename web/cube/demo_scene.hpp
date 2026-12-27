@@ -8,14 +8,32 @@
 #include <string>
 
 // Floor, spinning centre cube, and four smaller cubes circling it.
-// `move` is the direction the player wants to go; it must outlive the scene.
-inline void build_demo_scene(rej::Scene& scene, std::size_t cube, const rej::Vector3& move) {
+constexpr int kCoinCount = 5;
+
+// Input and progress shared with the page. It must outlive the scene.
+struct DemoState {
+    rej::Vector3 move; // direction the player wants to go
+    bool jump = false; // set on a press, cleared by the player
+    int score = 0;
+};
+
+inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& state) {
     rej::GameObject& player = scene.create("player");
     player.mesh = cube;
     player.position = {0, -1.5f, 4};
     player.scale = {0.4f, 0.4f, 0.4f};
     player.material = {{0.95f, 0.95f, 0.95f}};
-    player.on_update = [&move](rej::GameObject& self, float dt) {
+    player.on_update = [&state, rise = 0.0f](rej::GameObject& self, float dt) mutable {
+        constexpr float ground = -1.5f;
+        if (state.jump && self.position.y <= ground) rise = 7.0f;
+        state.jump = false;
+        rise -= 15.0f * dt; // gravity
+        self.position.y += rise * dt;
+        if (self.position.y <= ground) {
+            self.position.y = ground;
+            rise = 0.0f;
+        }
+        const rej::Vector3& move = state.move;
         const rej::Vector3 direction = length(move) > 1.0f ? normalize(move) : move;
         self.position = self.position + direction * (4.0f * dt);
         // Stay on the floor, which reaches 5 units each way.
@@ -53,9 +71,29 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, const rej::Vec
         moon.on_update(moon, 0.0f); // place it before the first frame
     }
 
+    // Gold cubes to collect. The last two float, so they need a jump.
+    const rej::Vector3 spots[kCoinCount] = {
+        {4, -1.5f, 4}, {-4, -1.5f, 4}, {-4, -1.5f, -4}, {4, -0.2f, -4}, {0, -0.2f, -2.2f}};
+    for (const rej::Vector3& spot : spots) {
+        rej::GameObject& coin = scene.create("coin");
+        coin.mesh = cube;
+        coin.position = spot;
+        coin.scale = {0.2f, 0.2f, 0.2f};
+        coin.material = {{1.0f, 0.85f, 0.10f}};
+        coin.on_update = [&state, &player, angle = 0.0f](rej::GameObject& self, float dt) mutable {
+            angle += dt * 3.0f;
+            self.rotation = rej::Quaternion::from_axis_angle({0, 1, 0}, angle);
+            if (length(player.position - self.position) < 0.65f) {
+                ++state.score;
+                self.destroy();
+            }
+        };
+    }
+
     // Created last, so it runs after everything has moved.
     scene.create("collisions").on_update = [&scene, &player](rej::GameObject&, float) {
         rej::push_out(player.position, 0.48f, scene.find("centre")->position, 1.25f);
+        if (player.position.y > -0.5f) return; // high enough to clear the small cubes
         for (int i = 0; i < 4; ++i)
             rej::push_out(player.position, 0.48f,
                           scene.find("moon" + std::to_string(i))->position, 0.6f);
