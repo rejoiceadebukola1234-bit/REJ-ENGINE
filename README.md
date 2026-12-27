@@ -17,11 +17,13 @@ Basic collision and gravity are in the demo. Planned: full physics, audio, asset
 
 ## Demo game
 
-Collect five gold cubes on each of three levels without being caught.
+Collect five gold cubes on each of five levels without being caught.
 
 - Move: on-screen arrows, WASD or arrow keys
 - Jump: JUMP or Space (press again in the air for a double jump)
 - Pause: Pause button or P
+- Restart: Restart button or R
+- Points: 100 per gold, 500 per level and 500 per purple gem
 - Light blue cube: speed boost
 - Pink cube: extra life
 - Pale blue cube: freezes the chasers
