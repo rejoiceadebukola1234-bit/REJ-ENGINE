@@ -273,6 +273,14 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
                                 : state.magnet > 0.0f ? rej::Vector3{0.75f, 0.75f, 0.80f}
                                                       : rej::Vector3{0.95f, 0.95f, 0.95f};
         rej::push_out(player.position, 0.48f, {0, 0, 0}, 1.25f);
+        for (const float x : {-2.1f, 2.1f}) { // pillars appear from level 2
+            if (state.level < 2) break;
+            const rej::Vector3 pillar{x, 0, 0};
+            if (player.position.y <= -0.5f) rej::push_out(player.position, 0.48f, pillar, 0.42f);
+            for (const char* name : {"chaser", "chaser2"})
+                if (rej::GameObject* other = scene.find(name))
+                    rej::push_out(other->position, 0.48f, pillar, 0.42f);
+        }
         if (player.position.y <= -0.5f) // higher than this clears the small cubes
             for (int i = 0; i < 4; ++i)
                 rej::push_out(player.position, 0.48f,
@@ -284,6 +292,14 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
             return;
         }
         ++state.level;
+        if (state.level == 2)
+            for (const float x : {-2.1f, 2.1f}) {
+                rej::GameObject& pillar = scene.create("pillar");
+                pillar.mesh = cube;
+                pillar.position = {x, -1.4f, 0};
+                pillar.scale = {0.3f, 0.5f, 0.3f};
+                pillar.material = {{0.55f, 0.57f, 0.62f}};
+            }
         state.score = 0;
         state.chaser_wait = 3.0f;
         player.position = kPlayerStart;

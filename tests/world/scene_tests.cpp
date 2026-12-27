@@ -154,5 +154,18 @@ int main() {
         s.update(0.0f);
         require(s.find("player")->material.color.x < 0.5f, "shield colour");
     }
+    {
+        rej::Scene s;
+        DemoState d;
+        build_demo_scene(s, 0, d);
+        require(s.find("pillar") == nullptr, "no pillars on level 1");
+        d.score = kCoinCount;
+        s.update(0.0f);
+        require(s.find("pillar") != nullptr, "pillars on level 2");
+        rej::GameObject& p = *s.find("player");
+        p.position = {2.1f, -1.5f, 0.1f};
+        s.update(0.0f);
+        require(p.position.z > 0.8f, "pillar blocks the player");
+    }
     return 0;
 }
