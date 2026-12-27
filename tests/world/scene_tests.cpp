@@ -37,7 +37,7 @@ int main() {
     build_demo_scene(demo, 0, state);
     FakeRenderer renderer;
     demo.render(renderer);
-    require(renderer.draws == 15, "fifteen cubes drawn");
+    require(renderer.draws == 16, "sixteen cubes drawn");
     const float x = demo.find("moon0")->position.x;
     demo.update(1.0f);
     require(demo.find("moon0")->position.x < x, "moon moved");
@@ -105,5 +105,9 @@ int main() {
     hop.jump = true;
     for (int i = 0; i < 20; ++i) air.update(0.02f);
     require(jumper.position.y > single, "double jump goes higher");
+    jumper.position = {-2.5f, -1.5f, 2.5f};
+    for (int i = 0; i < 100; ++i) air.update(0.02f);
+    jumper.position = {-2.5f, -1.5f, 2.5f};
+    require(hop.boost > 0.0f, "boost collected");
     return 0;
 }

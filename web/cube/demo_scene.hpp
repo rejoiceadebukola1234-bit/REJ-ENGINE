@@ -21,6 +21,7 @@ struct DemoState {
     int score = 0;     // coins collected in this level
     int level = 1;
     int lives = kStartLives;
+    float boost = 0.0f; // seconds of extra speed left
     Status status = Status::Playing;
     float chaser_wait = 3.0f; // head start left for the player
 };
@@ -48,6 +49,23 @@ inline void spawn_coins(rej::Scene& scene, std::size_t cube, DemoState& state,
             }
         };
     }
+}
+
+// A light blue cube that makes you faster for a few seconds.
+inline void spawn_boost(rej::Scene& scene, std::size_t cube, DemoState& state,
+                        const rej::GameObject& player) {
+    if (scene.find("boost")) return;
+    rej::GameObject& boost = scene.create("boost");
+    boost.mesh = cube;
+    boost.position = {-2.5f, -1.5f, 2.5f};
+    boost.scale = {0.3f, 0.3f, 0.3f};
+    boost.material = {{0.10f, 0.95f, 0.95f}};
+    boost.on_update = [&state, &player](rej::GameObject& self, float) {
+        if (length(player.position - self.position) < 0.7f) {
+            state.boost = 5.0f;
+            self.destroy();
+        }
+    };
 }
 
 // A flat dark square on the floor under an object.
@@ -85,7 +103,8 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         }
         const rej::Vector3 direction =
             length(state.move) > 1.0f ? normalize(state.move) : state.move;
-        self.position = self.position + direction * (4.0f * dt);
+        self.position = self.position + direction * ((state.boost > 0.0f ? 6.5f : 4.0f) * dt);
+        state.boost = std::max(state.boost - dt, 0.0f);
         // Stay on the floor, which reaches 5 units each way.
         self.position.x = std::clamp(self.position.x, -4.6f, 4.6f);
         self.position.z = std::clamp(self.position.z, -4.6f, 4.6f);
@@ -148,6 +167,7 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
     add_shadow(scene, cube, player);
     add_shadow(scene, cube, chaser);
     spawn_coins(scene, cube, state, player);
+    spawn_boost(scene, cube, state, player);
 
     // Collisions and rules.
     scene.create("rules").on_update = [&scene, &state, &player, &chaser,
@@ -169,5 +189,6 @@ inline void build_demo_scene(rej::Scene& scene, std::size_t cube, DemoState& sta
         player.position = kPlayerStart;
         chaser.position = kChaserStart;
         spawn_coins(scene, cube, state, player);
+        spawn_boost(scene, cube, state, player);
     };
 }
