@@ -51,6 +51,7 @@ target_compile_options(rej_engine
 )
 
 enable_testing()
+add_subdirectory(tests)
 
 message(STATUS "REJ ENGINE ${PROJECT_VERSION} configured")
 message(STATUS "C++ Standard: C++${CMAKE_CXX_STANDARD}")
