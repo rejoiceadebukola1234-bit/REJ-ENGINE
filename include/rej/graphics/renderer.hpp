@@ -47,6 +47,7 @@ private:
     wgpu::Buffer uniforms_;
     wgpu::BindGroup bind_group_;
     wgpu::TextureView depth_view_;
+    wgpu::TextureView color_view_; // multisampled, resolved into the surface
     wgpu::CommandEncoder encoder_;
     wgpu::RenderPassEncoder pass_;
     std::vector<Mesh> meshes_;

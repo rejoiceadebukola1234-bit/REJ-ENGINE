@@ -23,6 +23,15 @@ double last_time = 0;
 float input_x = 0, input_z = 0;
 DemoState state;
 
+// Square on to the floor and high enough to read it, with the whole floor in view.
+void reset_camera() {
+    camera = rej::OrbitCamera{};
+    camera.min_pitch = 0.35f;
+    camera.max_distance = 18.0f;
+    camera.zoom(0.75f);           // distance 9 -> 12
+    camera.orbit(-0.6f, 0.45f);   // yaw 0, pitch 0.85
+}
+
 // Match the drawing buffer to the canvas size on screen.
 void fit_canvas() {
     double width = 0, height = 0;
@@ -38,7 +47,7 @@ void frame() {
     fit_canvas();
     // Follow the player part of the way, so the whole floor stays easy to see.
     if (const rej::GameObject* player = scene.find("player"))
-        camera.target = {player->position.x * 0.35f, 0, player->position.z * 0.35f};
+        camera.target = {player->position.x * 0.2f, 0, player->position.z * 0.2f};
     if (!renderer->begin(camera.projection(renderer->aspect()) * camera.view())) return;
 
     const double now = emscripten_get_now() / 1000.0;
@@ -109,9 +118,7 @@ EMSCRIPTEN_KEEPALIVE void rej_difficulty(int choice) {
     state.pace = choice == 0 ? 0.7f : choice == 2 ? 1.3f : 1.0f;
 }
 EMSCRIPTEN_KEEPALIVE void rej_reset_view() {
-    camera = rej::OrbitCamera{};
-    camera.zoom(0.6f);
-    camera.orbit(0.0f, 0.3f);
+    reset_camera();
 }
 EMSCRIPTEN_KEEPALIVE float rej_boost() { return state.boost; }
 EMSCRIPTEN_KEEPALIVE float rej_magnet() { return state.magnet; }
@@ -125,9 +132,7 @@ EMSCRIPTEN_KEEPALIVE void rej_move(float x, float z) {
 }
 
 int main() {
-    // Start far and high enough to see the whole floor on a phone.
-    camera.zoom(0.6f); // distance 9 -> 15
-    camera.orbit(0.0f, 0.3f);
+    reset_camera();
 
     instance = wgpu::CreateInstance();
     instance.RequestAdapter(

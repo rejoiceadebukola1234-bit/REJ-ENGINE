@@ -6,6 +6,7 @@ namespace rej {
 namespace {
 
 constexpr auto kDepthFormat = wgpu::TextureFormat::Depth24Plus;
+constexpr std::uint32_t kSamples = 4; // anti-aliasing
 
 const char* kShader = R"(
 struct Draw { mvp: mat4x4f, model: mat4x4f, color: vec4f }
@@ -87,6 +88,7 @@ Renderer::Renderer(wgpu::Device device, wgpu::Surface surface, wgpu::TextureForm
     pipeline_desc.vertex.buffers = &vertex_layout;
     pipeline_desc.fragment = &fragment;
     pipeline_desc.depthStencil = &depth;
+    pipeline_desc.multisample.count = kSamples;
     pipeline_desc.primitive.cullMode = wgpu::CullMode::Back;
     pipeline_ = device_.CreateRenderPipeline(&pipeline_desc);
 
@@ -131,8 +133,13 @@ void Renderer::resize(std::uint32_t width, std::uint32_t height) {
     wgpu::TextureDescriptor depth_desc{};
     depth_desc.size = {width, height, 1};
     depth_desc.format = kDepthFormat;
+    depth_desc.sampleCount = kSamples;
     depth_desc.usage = wgpu::TextureUsage::RenderAttachment;
     depth_view_ = device_.CreateTexture(&depth_desc).CreateView();
+
+    wgpu::TextureDescriptor color_desc = depth_desc;
+    color_desc.format = format_;
+    color_view_ = device_.CreateTexture(&color_desc).CreateView();
 }
 
 float Renderer::aspect() const {
@@ -151,9 +158,10 @@ bool Renderer::begin(const Matrix4& view_projection) {
     draws_.clear();
 
     wgpu::RenderPassColorAttachment color{};
-    color.view = target.texture.CreateView();
+    color.view = color_view_;
+    color.resolveTarget = target.texture.CreateView();
     color.loadOp = wgpu::LoadOp::Clear;
-    color.storeOp = wgpu::StoreOp::Store;
+    color.storeOp = wgpu::StoreOp::Discard; // only the resolved image is kept
     color.clearValue = {0.02, 0.02, 0.03, 1.0};
 
     wgpu::RenderPassDepthStencilAttachment depth{};

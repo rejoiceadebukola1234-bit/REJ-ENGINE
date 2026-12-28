@@ -32,6 +32,28 @@ int main() {
     const Vector4 t = camera.view() * Vector4{0, 0, 0, 1};
     CHECK(near(t.x, 0) && near(t.y, 0) && t.z < 0);
 
+    // A game can tighten the limits.
+    OrbitCamera limited;
+    limited.min_pitch = 0.35f;
+    limited.max_distance = 18.0f;
+    limited.orbit(0, -100.0f);
+    limited.zoom(0.001f);
+    CHECK(near(limited.pitch(), 0.35f));
+    CHECK(near(limited.distance(), 18.0f));
+
+    // The game's starting view shows all four floor corners, tall screen or wide.
+    OrbitCamera start;
+    start.zoom(0.75f);
+    start.orbit(-0.6f, 0.45f);
+    for (const float aspect : {0.45f, 0.6f, 1.0f, 1.8f}) {
+        const Matrix4 vp = start.projection(aspect) * start.view();
+        for (const float x : {-5.0f, 5.0f})
+            for (const float z : {-5.0f, 5.0f}) {
+                const Vector4 p = vp * Vector4{x, -1.9f, z, 1};
+                CHECK(p.w > 0 && std::fabs(p.x / p.w) <= 1 && std::fabs(p.y / p.w) <= 1);
+            }
+    }
+
     // Every cube triangle faces outward.
     const MeshData cube = make_cube();
     CHECK(cube.size() == 36);
