@@ -16,17 +16,20 @@ public:
 
     Vector3 target{};
     float fov_y = 1.0f;
+    // Limits a game can tighten so a stray swipe cannot lose the scene.
+    float min_pitch = -kMaxPitch;
+    float max_distance = kMaxDistance;
 
     void orbit(float yaw_delta, float pitch_delta) {
         if (!std::isfinite(yaw_delta) || !std::isfinite(pitch_delta)) return;
         yaw_ = std::remainder(yaw_ + yaw_delta, 6.2831853f);
-        pitch_ = std::clamp(pitch_ + pitch_delta, -kMaxPitch, kMaxPitch);
+        pitch_ = std::clamp(pitch_ + pitch_delta, min_pitch, kMaxPitch);
     }
 
     // factor > 1 moves closer, factor < 1 moves away.
     void zoom(float factor) {
         if (!std::isfinite(factor) || factor <= 0.0f) return;
-        distance_ = std::clamp(distance_ / factor, kMinDistance, kMaxDistance);
+        distance_ = std::clamp(distance_ / factor, kMinDistance, max_distance);
     }
 
     float yaw() const { return yaw_; }
