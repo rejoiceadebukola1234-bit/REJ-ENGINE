@@ -89,16 +89,33 @@ inline float hit(const Item& item, rej::Vector3 origin, rej::Vector3 direction) 
     return near_t;
 }
 
-// Index of the nearest item under a screen point (-1 to 1, up is positive), or -1.
-inline int pick(const std::vector<Item>& items, const rej::OrbitCamera& camera, float aspect,
-                float x, float y) {
+// Direction from the camera through a screen point (-1 to 1, up is positive).
+inline rej::Vector3 screen_ray(const rej::OrbitCamera& camera, float aspect, float x, float y) {
     const rej::Matrix4 projection = camera.projection(aspect);
-    const rej::Vector3 origin = camera.position();
-    const rej::Vector3 forward = normalize(camera.target - origin);
+    const rej::Vector3 forward = normalize(camera.target - camera.position());
     const rej::Vector3 right = normalize(cross(forward, {0, 1, 0}));
     const rej::Vector3 up = cross(right, forward);
-    const rej::Vector3 direction = forward + right * (x / projection.columns[0].x) +
-                                   up * (y / projection.columns[1].y);
+    return forward + right * (x / projection.columns[0].x) +
+           up * (y / projection.columns[1].y);
+}
+
+// Where a screen point lands on the level plane at `height`. False if it misses.
+inline bool on_ground(const rej::OrbitCamera& camera, float aspect, float x, float y,
+                      float height, rej::Vector3& out) {
+    const rej::Vector3 origin = camera.position();
+    const rej::Vector3 direction = screen_ray(camera, aspect, x, y);
+    if (std::fabs(direction.y) < 1e-4f) return false;
+    const float t = (height - origin.y) / direction.y;
+    if (t <= 0.0f || t > 100.0f) return false; // behind the camera, or near the horizon
+    out = origin + direction * t;
+    return true;
+}
+
+// Index of the nearest item under a screen point, or -1.
+inline int pick(const std::vector<Item>& items, const rej::OrbitCamera& camera, float aspect,
+                float x, float y) {
+    const rej::Vector3 origin = camera.position();
+    const rej::Vector3 direction = screen_ray(camera, aspect, x, y);
     int best = -1;
     float nearest = std::numeric_limits<float>::max();
     for (std::size_t i = 0; i < items.size(); ++i) {

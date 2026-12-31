@@ -6,6 +6,7 @@
 #include <webgpu/webgpu_cpp.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <memory>
@@ -120,6 +121,12 @@ EMSCRIPTEN_KEEPALIVE void rej_add(int shape, int role, float px, float py, float
 EMSCRIPTEN_KEEPALIVE void rej_select(int index) { selected = index; }
 EMSCRIPTEN_KEEPALIVE int rej_pick(float x, float y) {
     return renderer ? pick(items, camera, renderer->aspect(), x, y) : -1;
+}
+// One coordinate (0 = x, 1 = z) of the ground point under the finger, or NaN.
+EMSCRIPTEN_KEEPALIVE float rej_ground(float x, float y, float height, int axis) {
+    rej::Vector3 point;
+    if (!renderer || !on_ground(camera, renderer->aspect(), x, y, height, point)) return NAN;
+    return axis == 0 ? point.x : point.z;
 }
 EMSCRIPTEN_KEEPALIVE void rej_play(int playing) {
     game.reset();
