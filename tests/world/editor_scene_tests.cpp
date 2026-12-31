@@ -46,5 +46,46 @@ int main() {
     CHECK(scene.find("item0")->position.x > -3.0f);
     CHECK(level[1].position.x == 0.0f); // editing data is untouched, so Stop restores it
 
+    // Physics: rest on a floor, stop at a wall, jump, and land on top of a box.
+    std::vector<Item> room(3);
+    room[0].position = {0, -1, 0};
+    room[0].scale = {5, 0.1f, 5};
+    room[1].role = Role::Player;
+    room[1].scale = {0.4f, 0.4f, 0.4f};
+    room[1].position = {0, -0.5f, 0};
+    room[2].position = {2, -0.4f, 0}; // a box to the right, top at 0.1
+    room[2].scale = {0.5f, 0.5f, 0.5f};
+    rej::Scene world;
+    PlayInput keys;
+    build_play_scene(world, room, 0, 1, keys);
+    const rej::Vector3& at = world.find("item1")->position;
+    const auto run = [&](int frames) {
+        for (int i = 0; i < frames; ++i) world.update(1.0f / 30.0f);
+    };
+    run(30);
+    CHECK(near(at.y, -0.5f));
+    keys.move = {1, 0, 0};
+    run(60);
+    CHECK(near(at.x, 1.1f)); // the wall face minus half the player
+    keys.jump = true;
+    run(12);
+    keys.move = {};
+    run(30);
+    CHECK(near(at.y, 0.5f)); // standing on the box
+    keys.move = {-1, 0, 0};
+    run(20);
+    keys.move = {0, 0, 1};
+    run(75); // walk off the edge of the floor
+    keys.move = {};
+    run(90);
+    CHECK(near(at.x, 0.0f) && near(at.y, -0.5f)); // back at the start
+
+    // A slow frame must not drop the player through the floor.
+    room[1].position = {0, 3, 0};
+    rej::Scene slow;
+    build_play_scene(slow, room, 0, 1, keys);
+    for (int i = 0; i < 20; ++i) slow.update(0.1f);
+    CHECK(near(slow.find("item1")->position.y, -0.5f));
+
     return failures == 0 ? 0 : 1;
 }
