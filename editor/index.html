@@ -8,6 +8,7 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: #1d2028; color: #e6e6e6; font: 14px Arial, sans-serif; }
   button, select, input { font: inherit; color: inherit; background: #2b303b; border: 1px solid #454c5c; border-radius: 6px; padding: 8px 10px; }
+  #move.on { background: #2f6fd0; }
   .bar { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px; }
   #play { background: #2f6fd0; }
   canvas { display: block; width: 100%; height: 50vh; touch-action: none; background: #050507; }
@@ -31,6 +32,7 @@
   <button id="play">&#9654; Play</button>
   <button data-add="0">+ Cube</button>
   <button data-add="1">+ Sphere</button>
+  <button id="move">Move: off</button>
   <button id="copy">Duplicate</button>
   <button id="remove">Delete</button>
   <button id="undo">Undo</button>
@@ -233,11 +235,45 @@ for (const [type, down] of [["keydown", true], ["keyup", false]])
 // Camera: drag to orbit, pinch or wheel to zoom, tap to select.
 const canvas = $("canvas"), pointers = new Map();
 let travelled = 0;
+let moving = false, drag = null;
+$("move").onclick = () => {
+  moving = !moving;
+  $("move").textContent = moving ? "Move: on" : "Move: off";
+  $("move").classList.toggle("on", moving);
+};
+// Screen position as -1 to 1, with up positive.
+function screen(e) {
+  const box = canvas.getBoundingClientRect();
+  return [(e.clientX - box.left) / box.width * 2 - 1, 1 - (e.clientY - box.top) / box.height * 2];
+}
+function ground(e, height) {
+  const [x, y] = screen(e);
+  return [Module._rej_ground(x, y, height, 0), Module._rej_ground(x, y, height, 1)];
+}
+// Keeps the grabbed spot under the finger, in steps of 0.1.
+function dragTo(e) {
+  const o = items[drag.index], [x, z] = ground(e, o.p[1]);
+  if (!Number.isFinite(x) || !Number.isFinite(z)) return;
+  o.p[0] = Math.round((x + drag.dx) * 10) / 10;
+  o.p[2] = Math.round((z + drag.dz) * 10) / 10;
+  sync();
+}
+function endDrag() {
+  if (!drag) return;
+  drag = null;
+  commit();
+}
 const spread = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 canvas.onpointerdown = (e) => {
   canvas.setPointerCapture(e.pointerId);
   travelled = pointers.size ? 100 : 0; // two fingers never count as a tap
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pointers.size > 1) return endDrag(); // a second finger zooms instead
+  const o = items[selected];
+  if (!moving || !ready || playing || !o) return;
+  const [x, z] = ground(e, o.p[1]);
+  if (Number.isFinite(x) && Number.isFinite(z))
+    drag = { id: e.pointerId, index: selected, dx: o.p[0] - x, dz: o.p[2] - z };
 };
 canvas.onpointermove = (e) => {
   const last = pointers.get(e.pointerId);
@@ -245,17 +281,19 @@ canvas.onpointermove = (e) => {
   const before = pointers.size === 2 ? spread() : 0;
   travelled += Math.abs(e.clientX - last.x) + Math.abs(e.clientY - last.y);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (pointers.size === 1) Module._rej_orbit((last.x - e.clientX) * 0.008, (e.clientY - last.y) * 0.008);
+  if (drag?.id === e.pointerId) { if (travelled >= 8) dragTo(e); }
+  else if (pointers.size === 1) Module._rej_orbit((last.x - e.clientX) * 0.008, (e.clientY - last.y) * 0.008);
   else if (pointers.size === 2 && before > 0) Module._rej_zoom(spread() / before);
 };
 canvas.onpointerup = (e) => {
-  if (pointers.delete(e.pointerId) && travelled < 8 && ready && !playing) {
-    const box = canvas.getBoundingClientRect();
-    select(Module._rej_pick((e.clientX - box.left) / box.width * 2 - 1,
-                            1 - (e.clientY - box.top) / box.height * 2));
-  }
+  endDrag();
+  if (pointers.delete(e.pointerId) && travelled < 8 && ready && !playing)
+    select(Module._rej_pick(...screen(e)));
 };
-canvas.onpointercancel = canvas.onlostpointercapture = (e) => pointers.delete(e.pointerId);
+canvas.onpointercancel = canvas.onlostpointercapture = (e) => {
+  pointers.delete(e.pointerId);
+  endDrag();
+};
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
   if (ready) Module._rej_zoom(Math.exp(-e.deltaY * 0.001));

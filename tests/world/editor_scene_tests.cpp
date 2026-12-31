@@ -12,6 +12,12 @@ int main() {
     items.pop_back();
     CHECK(pick(items, camera, 1.6f, 0.0f, 0.0f) == 0);
 
+    // Dragging: the ground point under the screen centre is where the camera looks.
+    rej::Vector3 point{9, 9, 9};
+    CHECK(on_ground(camera, 0.6f, 0.0f, 0.0f, 0.0f, point));
+    CHECK(length(point) < 1e-3f);
+    CHECK(!on_ground(camera, 0.6f, 0.0f, 0.0f, 50.0f, point)); // plane is behind the view
+
     // Rotation and scale are respected.
     Item bar;
     bar.scale = {3.0f, 0.2f, 0.2f};
