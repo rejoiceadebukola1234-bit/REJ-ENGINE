@@ -6,6 +6,7 @@ foreach(name
         math/math_tests
         memory/allocator_tests
         memory/pool_allocator_tests
+        world/editor_scene_tests
         world/scene_tests)
     get_filename_component(target ${name} NAME)
     add_executable(${target} ${name}.cpp)

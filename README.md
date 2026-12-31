@@ -4,6 +4,8 @@ An experimental C++20 game engine with a WebGPU renderer that runs in the browse
 
 **Live demo:** https://rej-engine.vercel.app/demo/ (needs a browser with WebGPU)
 
+**Editor:** https://rej-engine.vercel.app/editor/ (add, select and edit 3D objects, then press Play)
+
 ## What works
 
 - Core: logging, timing, events, input state, files, resources, jobs and threads
