@@ -113,10 +113,11 @@ extern "C" {
 EMSCRIPTEN_KEEPALIVE void rej_clear() { items.clear(); }
 EMSCRIPTEN_KEEPALIVE void rej_add(int shape, int role, float px, float py, float pz, float ax,
                                   float ay, float az, float sx, float sy, float sz, float r,
-                                  float g, float b) {
+                                  float g, float b, int solid) {
     if (items.size() >= kMaxItems) return;
     items.push_back({static_cast<Shape>(shape), static_cast<Role>(role), {px, py, pz},
-                     {ax, ay, az}, {sx, sy, sz}, {r, g, b}});
+                     {ax, ay, az}, {sx, sy, sz}, {r, g, b},
+                     solid != 0});
 }
 EMSCRIPTEN_KEEPALIVE void rej_select(int index) { selected = index; }
 EMSCRIPTEN_KEEPALIVE int rej_pick(float x, float y) {

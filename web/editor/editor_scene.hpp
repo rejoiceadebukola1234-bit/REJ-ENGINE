@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstddef>
 #include <limits>
+#include <memory>
 #include <string>
 #include <utility>
 #include <vector>
@@ -25,6 +26,7 @@ struct Item {
     rej::Vector3 angles{};
     rej::Vector3 scale{0.5f, 0.5f, 0.5f};
     rej::Vector3 color{0.8f, 0.8f, 0.8f};
+    bool solid = true; // blocks the player and chasers
 };
 
 struct PlayInput {
@@ -128,11 +130,73 @@ inline int pick(const std::vector<Item>& items, const rej::OrbitCamera& camera, 
     return best;
 }
 
+// An upright box used for collisions.
+struct Box {
+    rej::Vector3 centre, half;
+};
+
+// The smallest upright box around a turned object. Spheres are treated as boxes.
+inline Box bounds(const Item& item) {
+    const rej::Quaternion q = to_rotation(item.angles);
+    const rej::Vector3 x = q.rotate({item.scale.x, 0, 0}), y = q.rotate({0, item.scale.y, 0}),
+                       z = q.rotate({0, 0, item.scale.z});
+    return {item.position,
+            {std::fabs(x.x) + std::fabs(y.x) + std::fabs(z.x),
+             std::fabs(x.y) + std::fabs(y.y) + std::fabs(z.y),
+             std::fabs(x.z) + std::fabs(y.z) + std::fabs(z.z)}};
+}
+
+// Something that falls and cannot pass through solid boxes.
+struct Body {
+    rej::Vector3 half;
+    float rise = 0.0f;
+    bool grounded = false;
+
+    // `walk` is the wanted horizontal velocity.
+    void step(rej::Vector3& position, rej::Vector3 walk, float dt,
+              const std::vector<Box>& solids) {
+        rise = std::max(rise - 15.0f * dt, -20.0f);
+        grounded = false;
+        // One axis at a time, so it slides along walls. Height goes first.
+        slide(position, &rej::Vector3::y, rise * dt, solids);
+        slide(position, &rej::Vector3::x, walk.x * dt, solids);
+        slide(position, &rej::Vector3::z, walk.z * dt, solids);
+    }
+
+private:
+    void slide(rej::Vector3& position, float rej::Vector3::* axis, float amount,
+               const std::vector<Box>& solids) {
+        if (amount == 0.0f) return;
+        position.*axis += amount;
+        for (const Box& box : solids) {
+            const rej::Vector3 gap = position - box.centre, reach = half + box.half;
+            constexpr float skin = 1e-4f; // touching is not overlapping
+            if (std::fabs(gap.x) >= reach.x - skin || std::fabs(gap.y) >= reach.y - skin ||
+                std::fabs(gap.z) >= reach.z - skin)
+                continue;
+            position.*axis = box.centre.*axis + (amount > 0.0f ? -reach.*axis : reach.*axis);
+            if (axis == &rej::Vector3::y) {
+                grounded = amount < 0.0f;
+                rise = 0.0f;
+            }
+        }
+    }
+};
+
+// Small fixed steps stop fast objects from passing through thin floors.
+constexpr float kPhysicsStep = 1.0f / 120.0f;
+constexpr float kFallLimit = -15.0f; // below this, go back to the start
+
 // Build the running game from the edited items. `input` must outlive the scene.
 inline void build_play_scene(rej::Scene& scene, const std::vector<Item>& items,
                              std::size_t cube, std::size_t sphere, PlayInput& input) {
+    auto solids = std::make_shared<std::vector<Box>>();
+    for (const Item& item : items)
+        if (item.solid && (item.role == Role::Still || item.role == Role::Spin))
+            solids->push_back(bounds(item));
+
     rej::GameObject* player = nullptr;
-    std::vector<std::pair<rej::GameObject*, rej::Vector3>> chasers;
+    std::vector<std::pair<rej::GameObject*, std::size_t>> chasers;
     for (std::size_t i = 0; i < items.size(); ++i) {
         const Item& item = items[i];
         rej::GameObject& object = scene.create("item" + std::to_string(i));
@@ -149,30 +213,43 @@ inline void build_play_scene(rej::Scene& scene, const std::vector<Item>& items,
             };
         if (item.role == Role::Player) {
             player = &object;
-            object.on_update = [&input, ground = item.position.y, rise = 0.0f](
-                                   rej::GameObject& self, float dt) mutable {
-                if (input.jump && self.position.y <= ground) rise = 7.0f;
-                rise -= 15.0f * dt;
-                self.position.y += rise * dt;
-                if (self.position.y <= ground) {
-                    self.position.y = ground;
-                    rise = 0.0f;
-                }
+            object.on_update = [&input, solids, start = item.position,
+                                body = Body{bounds(item).half}](rej::GameObject& self,
+                                                                float dt) mutable {
                 const rej::Vector3 move =
                     length(input.move) > 1.0f ? normalize(input.move) : input.move;
-                self.position = self.position + move * (4.0f * dt);
+                for (float left = dt; left > 0.0f; left -= kPhysicsStep) {
+                    if (input.jump && body.grounded) {
+                        body.rise = 7.0f;
+                        input.jump = false;
+                    }
+                    body.step(self.position, move * 4.0f, std::min(left, kPhysicsStep), *solids);
+                }
+                if (self.position.y < kFallLimit) {
+                    self.position = start;
+                    body.rise = 0.0f;
+                }
             };
         }
-        if (item.role == Role::Chaser) chasers.push_back({&object, item.position});
+        if (item.role == Role::Chaser) chasers.push_back({&object, i});
     }
     // Added after the loop, because the player may come after a chaser in the list.
     if (player)
-        for (const auto& [chaser, start] : chasers)
-            chaser->on_update = [player, start = start](rej::GameObject& self, float dt) {
-                rej::Vector3 toward = player->position - self.position;
-                toward.y = 0;
-                self.position =
-                    self.position + normalize(toward) * std::min(2.0f * dt, length(toward));
-                if (length(player->position - self.position) < 0.7f) self.position = start;
+        for (const auto& [chaser, index] : chasers)
+            chaser->on_update = [player, solids, start = items[index].position,
+                                 body = Body{bounds(items[index]).half}](rej::GameObject& self,
+                                                                         float dt) mutable {
+                for (float left = dt; left > 0.0f; left -= kPhysicsStep) {
+                    const float step = std::min(left, kPhysicsStep);
+                    rej::Vector3 toward = player->position - self.position;
+                    toward.y = 0;
+                    const float speed = std::min(2.0f, length(toward) / step);
+                    body.step(self.position, normalize(toward) * speed, step, *solids);
+                }
+                if (length(player->position - self.position) < 0.7f ||
+                    self.position.y < kFallLimit) {
+                    self.position = start;
+                    body.rise = 0.0f;
+                }
             };
 }
